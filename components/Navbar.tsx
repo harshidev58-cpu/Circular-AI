@@ -1,44 +1,54 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Battery, Search, Bell, User } from 'lucide-react'
+import { Battery, ChevronDown, Menu, X } from 'lucide-react'
+
+const coreNavItems = [
+  { href: '/', label: 'Home' },
+  { href: '/scan', label: 'Scan' },
+  { href: '/passport', label: 'Passport' },
+  { href: '/intelligence', label: 'Reasoning' },
+  { href: '/analysis', label: 'Analysis' },
+  { href: '/roadmap', label: 'Roadmap' },
+  { href: '/about', label: 'About' },
+]
+
+const visionNavItems = [
+  { href: '/dashboard', label: 'Dashboard' },
+  { href: '/journey', label: 'Journey' },
+  { href: '/battery-journey', label: 'Battery Journey' },
+  { href: '/energy', label: 'Energy' },
+  { href: '/marketplace', label: 'Marketplace' },
+  { href: '/logistics', label: 'Logistics' },
+  { href: '/government', label: 'Government' },
+  { href: '/command', label: 'Command' },
+  { href: '/mission', label: 'Mission' },
+]
 
 export default function Navbar() {
   const pathname = usePathname()
-  
-  const navItems = [
-    { href: '/dashboard', label: 'Dashboard' },
-    { href: '/battery-journey', label: 'Battery Journey' },
-    { href: '/passport', label: 'Battery Passport' },
-    { href: '/scan', label: 'Scan Tag' },
-    { href: '/intelligence', label: 'AI Intelligence' },
-    { href: '/mission', label: 'Mission Control' },
-    { href: '/roadmap', label: 'Roadmap (Phase 2/3)' },
-    { href: '/about', label: 'About' },
-  ]
+  const [visionOpen, setVisionOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const isVisionRoute = visionNavItems.some((item) => item.href === pathname)
 
   return (
-    <motion.nav
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="bg-white border-b border-primary-100 sticky top-0 z-50 backdrop-blur-lg bg-white/80"
-    >
+    <nav className="bg-white border-b border-primary-100 sticky top-8 z-40 backdrop-blur-lg bg-white/90">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/dashboard" className="flex items-center space-x-3 group">
+          <Link href="/" className="flex items-center space-x-3 group flex-shrink-0">
             <div className="w-8 h-8 bg-primary-900 rounded-lg flex items-center justify-center group-hover:scale-105 transition-smooth">
               <Battery className="w-5 h-5 text-white" />
             </div>
             <span className="text-lg font-semibold text-primary-900">CircularAI India</span>
           </Link>
 
-          {/* Navigation */}
-          <div className="hidden lg:flex items-center space-x-1 overflow-x-auto">
-            {navItems.map((item) => (
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center space-x-1">
+            {coreNavItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -51,23 +61,108 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
+
+            {/* Vision (not yet built) dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setVisionOpen((prev) => !prev)}
+                onBlur={() => setTimeout(() => setVisionOpen(false), 150)}
+                className={`inline-flex items-center space-x-1 px-3 py-2 rounded-lg text-sm font-medium transition-smooth whitespace-nowrap ${
+                  isVisionRoute
+                    ? 'bg-slate-800 text-white'
+                    : 'text-primary-600 hover:text-primary-900 hover:bg-primary-50'
+                }`}
+              >
+                <span>Vision (not yet built)</span>
+                <ChevronDown className="w-4 h-4" />
+              </button>
+
+              {visionOpen && (
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-lifted border border-primary-100 py-2 z-50">
+                  <div className="px-4 py-1.5 border-b border-primary-100">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-400">
+                      Illustrative Concepts
+                    </p>
+                  </div>
+                  {visionNavItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setVisionOpen(false)}
+                      className={`flex items-center justify-between px-4 py-2 text-sm transition-smooth ${
+                        pathname === item.href
+                          ? 'bg-primary-900 text-white font-medium'
+                          : 'text-primary-700 hover:bg-primary-50'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-medium">
+                        Concept
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Right Side Actions */}
-          <div className="flex items-center space-x-3">
-            <button className="p-2 rounded-lg hover:bg-primary-50 transition-smooth">
-              <Search className="w-5 h-5 text-primary-600" />
-            </button>
-            <button className="p-2 rounded-lg hover:bg-primary-50 transition-smooth relative">
-              <Bell className="w-5 h-5 text-primary-600" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-critical-500 rounded-full"></span>
-            </button>
-            <button className="p-2 rounded-lg hover:bg-primary-50 transition-smooth">
-              <User className="w-5 h-5 text-primary-600" />
+          {/* Mobile Menu Toggle */}
+          <div className="lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              className="p-2 rounded-lg hover:bg-primary-50 text-primary-700"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile Menu */}
+        {mobileOpen && (
+          <div className="lg:hidden pb-4 border-t border-primary-100 pt-3 space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+              {coreNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
+                    pathname === item.href
+                      ? 'bg-primary-900 text-white'
+                      : 'text-primary-700 bg-primary-50'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1.5">
+                Vision (not yet built) — Illustrative concepts
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {visionNavItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
+                      pathname === item.href
+                        ? 'bg-slate-800 text-white'
+                        : 'text-primary-600 bg-primary-50'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    </motion.nav>
+    </nav>
   )
 }

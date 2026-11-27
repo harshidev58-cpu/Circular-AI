@@ -5,6 +5,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Truck, MapPin, Clock, TrendingDown, Route, Package, ArrowLeft } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 export default function LogisticsPage() {
   const [selectedRoute, setSelectedRoute] = useState<number | null>(1)
@@ -52,6 +53,7 @@ export default function LogisticsPage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="Reverse Logistics" />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Roadmap Module Back Link & Badge */}

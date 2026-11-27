@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Sun, Zap, Factory, TrendingDown, Clock, Battery, ArrowLeft } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 export default function EnergyIntelligencePage() {
   const recommendations = [
@@ -33,6 +34,7 @@ export default function EnergyIntelligencePage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="Energy Intelligence" />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Roadmap Module Back Link & Badge */}
@@ -65,7 +67,7 @@ export default function EnergyIntelligencePage() {
           {[
             { label: 'Energy Cost Saved Today', value: '₹2.4L', note: 'illustrative estimate', icon: TrendingDown },
             { label: 'Carbon Avoided', value: '847 kg', note: 'illustrative estimate', icon: TrendingDown },
-            { label: 'Renewable Usage', value: '76%', note: 'grid telemetry', icon: Sun },
+            { label: 'Renewable Usage', value: '76%', note: 'illustrative estimate', icon: Sun },
             { label: 'Peak Load Shifted', value: '1,240 kWh', note: 'illustrative estimate', icon: Zap },
           ].map((metric, index) => {
             const Icon = metric.icon

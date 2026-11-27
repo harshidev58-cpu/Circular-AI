@@ -17,6 +17,7 @@ import type { LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { getBatteryById } from '@/src/data/batteries'
 import { decisionEngine } from '@/src/lib/decisionEngine'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 interface Step {
   id: number
@@ -92,6 +93,7 @@ export default function MissionControlPage() {
 
   return (
     <div className="min-h-screen bg-primary-900">
+      <IllustrativeConceptBanner pageTitle="Mission Control" />
       {/* Header */}
       <div className="border-b border-primary-700">
         <div className="max-w-7xl mx-auto px-6 py-6">

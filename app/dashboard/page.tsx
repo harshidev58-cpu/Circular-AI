@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Battery, AlertTriangle, CheckCircle, RotateCw, Wrench, ShieldAlert, ArrowRight } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 import { simulatedBatteries } from '@/src/data/batteries'
 import { decisionEngine } from '@/src/lib/decisionEngine'
 
@@ -66,6 +67,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="Platform Dashboard" />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Title */}

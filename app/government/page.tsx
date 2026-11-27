@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { TrendingUp, Battery, Recycle, MapPin, Award, ArrowLeft } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 export default function GovernmentPage() {
   const kpis = [
@@ -16,6 +17,7 @@ export default function GovernmentPage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="Government Intelligence" />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Roadmap Module Back Link & Badge */}

@@ -21,6 +21,7 @@ import {
 
 import { getBatteryById } from '@/src/data/batteries'
 import { decisionEngine } from '@/src/lib/decisionEngine'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 const battery2045 = getBatteryById('IND-EVB-2045')
 const eval2045 = decisionEngine(battery2045)
@@ -66,7 +67,9 @@ export default function JourneyPage() {
 
   if (isComplete) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-4">
+      <div className="min-h-screen bg-white flex flex-col">
+        <IllustrativeConceptBanner pageTitle="Circular Journey" />
+        <div className="flex-1 flex items-center justify-center px-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -123,6 +126,7 @@ export default function JourneyPage() {
             Explore Platform
           </motion.button>
         </motion.div>
+        </div>
       </div>
     )
   }
@@ -133,7 +137,9 @@ export default function JourneyPage() {
   const Icon = step.icon
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center px-4 overflow-hidden">
+    <div className="min-h-screen bg-white flex flex-col overflow-hidden">
+      <IllustrativeConceptBanner pageTitle="Circular Journey" />
+      <div className="flex-1 flex items-center justify-center px-4">
       <AnimatePresence mode="wait">
         <motion.div
           key={step.id}
@@ -194,6 +200,7 @@ export default function JourneyPage() {
           </motion.div>
         </motion.div>
       </AnimatePresence>
+      </div>
     </div>
   )
 }

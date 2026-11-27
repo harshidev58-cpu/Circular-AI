@@ -4,8 +4,9 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Building2, Factory, Radio, School, Zap, MapPin, DollarSign, Battery, TrendingUp, CheckCircle, ArrowLeft } from 'lucide-react'
 import Navbar from '@/components/Navbar'
-import { getBatteryById } from '@/data/batteries'
-import { evaluateBattery } from '@/lib/decisionEngine'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
+import { getBatteryById } from '@/src/data/batteries'
+import { evaluateBattery } from '@/src/lib/decisionEngine'
 
 export default function MarketplacePage() {
   const featuredBattery = getBatteryById('IND-EVB-2045')
@@ -90,6 +91,7 @@ export default function MarketplacePage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="Circular Marketplace" />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Roadmap Module Back Link & Badge */}
@@ -147,9 +149,9 @@ export default function MarketplacePage() {
               </div>
               <div className="text-right">
                 <div className="px-4 py-2 bg-success-500 text-white rounded-xl font-semibold mb-2">
-                  98% Match
+                  98% Match (illustrative)
                 </div>
-                <p className="text-sm text-primary-500">Compatibility</p>
+                <p className="text-sm text-primary-500">Compatibility (illustrative)</p>
               </div>
             </div>
 
@@ -203,7 +205,7 @@ export default function MarketplacePage() {
           </div>
           <div className="bg-white rounded-2xl p-5 shadow-soft">
             <p className="text-sm text-primary-500 mb-1">Success Rate</p>
-            <p className="text-2xl font-semibold text-success-700">96.4%</p>
+            <p className="text-2xl font-semibold text-success-700">96.4% <span className="text-xs text-primary-400 font-normal">(illustrative)</span></p>
           </div>
         </motion.div>
 

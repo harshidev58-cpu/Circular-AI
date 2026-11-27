@@ -19,6 +19,7 @@ import {
   RotateCw
 } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 import { getBatteryById } from '@/src/data/batteries'
 import { decisionEngine } from '@/src/lib/decisionEngine'
@@ -50,6 +51,7 @@ export default function BatteryJourneyPage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="Battery Journey" />
       
       <main className="max-w-4xl mx-auto px-6 py-8">
         <motion.div

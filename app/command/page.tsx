@@ -4,10 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import { Activity, Battery, ShoppingCart, Truck, FileCheck, CheckCircle } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import IllustrativeConceptBanner from '@/components/IllustrativeConceptBanner'
 
 const steps = [
   { id: 1, title: 'Incoming Battery', subtitle: 'IND-EVB-2045 detected', icon: Battery, status: 'active' },
-  { id: 2, title: 'AI Analysis', subtitle: 'Health: 83% • Fire Risk: Low', icon: Activity, status: 'pending' },
+  { id: 2, title: 'AI Analysis', subtitle: 'Health: 76% (simulated) • Thermal Risk: Low', icon: Activity, status: 'pending' },
   { id: 3, title: 'Decision', subtitle: 'Deploy to Solar Storage', icon: CheckCircle, status: 'pending' },
   { id: 4, title: 'Marketplace Match', subtitle: 'Delhi Solar Grid', icon: ShoppingCart, status: 'pending' },
   { id: 5, title: 'Pickup Scheduled', subtitle: 'Route optimized • 12km', icon: Truck, status: 'pending' },
@@ -38,6 +39,7 @@ export default function CommandCenterPage() {
   return (
     <div className="min-h-screen bg-primary-50">
       <Navbar />
+      <IllustrativeConceptBanner pageTitle="AI Command Center" />
       
       <main className="max-w-5xl mx-auto px-6 py-8">
         <motion.div

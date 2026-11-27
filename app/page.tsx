@@ -46,13 +46,13 @@ export default function HomePage() {
             <span className="text-primary-700 font-medium">Manufactured</span> January 2024
           </p>
           <p className="text-lg text-primary-500">
-            <span className="text-primary-700 font-medium">Installed</span> Delhi Transport Corporation
+            <span className="text-primary-700 font-medium">Profile</span> Sample Fleet Operator (Simulated)
           </p>
           <p className="text-lg text-primary-500">
-            <span className="text-primary-700 font-medium">Current Health</span> 83%
+            <span className="text-primary-700 font-medium">Current Health</span> 76% SoH (Simulated)
           </p>
           <p className="text-lg text-primary-500">
-            <span className="text-primary-700 font-medium">Current Status</span> Healthy
+            <span className="text-primary-700 font-medium">Recommended Route</span> SECOND_LIFE (Safety-gated)
           </p>
         </motion.div>
 
@@ -66,18 +66,31 @@ export default function HomePage() {
           AI is monitoring continuously.
         </motion.p>
 
-        {/* CTA Button */}
-        <motion.button
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1 }}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => router.push('/journey')}
-          className="px-12 py-4 bg-primary-900 text-white rounded-full text-lg font-medium shadow-card hover:shadow-lifted transition-smooth"
-        >
-          Watch Journey
-        </motion.button>
+        {/* CTA Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <motion.button
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => router.push('/passport')}
+            className="px-10 py-4 bg-primary-900 text-white rounded-full text-lg font-medium shadow-card hover:shadow-lifted transition-smooth"
+          >
+            Open Battery Passport
+          </motion.button>
+          <motion.button
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => router.push('/intelligence')}
+            className="px-8 py-4 bg-primary-100 text-primary-900 rounded-full text-lg font-medium hover:bg-primary-200 transition-smooth"
+          >
+            Test Decision Engine
+          </motion.button>
+        </div>
 
         {/* Footer */}
         <motion.div
