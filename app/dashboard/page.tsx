@@ -59,6 +59,8 @@ export default function DashboardPage() {
         return <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">SECOND_LIFE</span>
       case 'RECYCLE':
         return <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">RECYCLE</span>
+      case 'TEST_REQUIRED':
+        return <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">TEST_REQUIRED</span>
       default:
         return null
     }
@@ -192,7 +194,7 @@ export default function DashboardPage() {
                       {getDecisionBadge(evaluation.decision)}
                     </td>
                     <td className="py-4 px-4 text-primary-700 font-medium">
-                      {evaluation.confidence}%
+                      {evaluation.certainty}%
                     </td>
                     <td className="py-4 px-4 text-right">
                       <Link

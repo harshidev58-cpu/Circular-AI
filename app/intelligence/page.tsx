@@ -5,17 +5,17 @@ import { useState, useEffect } from 'react'
 import { Battery, CheckCircle, AlertTriangle, RotateCw, Recycle, Wrench, ShieldAlert } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import { simulatedBatteries, getBatteryById, SimulatedBattery } from '@/src/data/batteries'
-import { decisionEngine } from '@/src/lib/decisionEngine'
+import { decisionEngine, DataTier } from '@/src/lib/decisionEngine'
 
 export default function IntelligencePage() {
   const [selectedBatteryId, setSelectedBatteryId] = useState('IND-EVB-2045')
+  const [dataTier, setDataTier] = useState<DataTier>('FULL_BMS')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [currentReasoning, setCurrentReasoning] = useState(0)
-  const [confidence, setConfidence] = useState(0)
   const [showRecommendation, setShowRecommendation] = useState(false)
 
   const battery: SimulatedBattery = getBatteryById(selectedBatteryId)
-  const evaluation = decisionEngine(battery)
+  const evaluation = decisionEngine({ ...battery, dataTier })
 
   // Dynamic reasoning steps derived purely from the decision engine's output
   const reasoningSteps = evaluation.reasons.map((text) => {
@@ -35,7 +35,6 @@ export default function IntelligencePage() {
   const startAnalysis = () => {
     setIsAnalyzing(true)
     setCurrentReasoning(0)
-    setConfidence(0)
     setShowRecommendation(false)
   }
 
@@ -44,29 +43,24 @@ export default function IntelligencePage() {
     setSelectedBatteryId(id)
     setIsAnalyzing(false)
     setCurrentReasoning(0)
-    setConfidence(0)
     setShowRecommendation(false)
   }
 
   useEffect(() => {
     if (isAnalyzing && currentReasoning < reasoningSteps.length) {
-      const stepDuration = 1100
+      const stepDuration = 900
       const timer = setTimeout(() => {
-        const nextStep = currentReasoning + 1
-        setCurrentReasoning(nextStep)
-        const stepProgress = nextStep / reasoningSteps.length
-        setConfidence(Math.round(stepProgress * evaluation.confidence))
+        setCurrentReasoning((prev) => prev + 1)
       }, stepDuration)
       return () => clearTimeout(timer)
     } else if (currentReasoning === reasoningSteps.length && isAnalyzing) {
       const timer = setTimeout(() => {
         setShowRecommendation(true)
         setIsAnalyzing(false)
-        setConfidence(evaluation.confidence)
-      }, 700)
+      }, 500)
       return () => clearTimeout(timer)
     }
-  }, [isAnalyzing, currentReasoning, reasoningSteps.length, evaluation.confidence])
+  }, [isAnalyzing, currentReasoning, reasoningSteps.length])
 
   // Map engine decision to card highlighted
   const isMatch = (id: string) => {
@@ -79,6 +73,8 @@ export default function IntelligencePage() {
         return evaluation.decision === 'SECOND_LIFE'
       case 'recycle':
         return evaluation.decision === 'RECYCLE'
+      case 'test-required':
+        return evaluation.decision === 'TEST_REQUIRED'
       default:
         return false
     }
@@ -113,6 +109,13 @@ export default function IntelligencePage() {
       highlight: isMatch('recycle') && showRecommendation,
       opacity: showRecommendation ? (isMatch('recycle') ? 1 : 0.3) : 1,
     },
+    {
+      id: 'test-required',
+      title: 'Test Required',
+      icon: ShieldAlert,
+      highlight: isMatch('test-required') && showRecommendation,
+      opacity: showRecommendation ? (isMatch('test-required') ? 1 : 0.3) : 1,
+    },
   ]
 
   const getDecisionHeadline = () => {
@@ -124,7 +127,11 @@ export default function IntelligencePage() {
       case 'SECOND_LIFE':
         return 'Why Second Life?'
       case 'RECYCLE':
-        return battery.maxTempC >= 48 ? 'Why Mandatory Recycle (Safety Override)?' : 'Why Direct Recycle?'
+        return evaluation.triggeredSafetySignal
+          ? `Why Mandatory Recycle (Safety Override: ${evaluation.triggeredSafetySignal})?`
+          : 'Why Direct Recycle?'
+      case 'TEST_REQUIRED':
+        return `Why Physical Test Required (Provisional: ${evaluation.provisionalDecision})?`
     }
   }
 
@@ -232,19 +239,31 @@ export default function IntelligencePage() {
                   
                   <div className="bg-primary-50 rounded-2xl p-5 text-left flex justify-between items-center">
                     <div>
-                      <p className="text-xs text-primary-500 mb-0.5">Rule confidence</p>
-                      <motion.p
-                        key={confidence}
-                        initial={{ scale: 1.1 }}
-                        animate={{ scale: 1 }}
-                        className="text-2xl font-semibold text-primary-900"
-                      >
-                        {confidence}%
-                      </motion.p>
+                      <p className="text-xs text-primary-500 mb-0.5">Computed Certainty</p>
+                      <p className="text-2xl font-semibold text-primary-900">
+                        {evaluation.certainty}%
+                      </p>
+                      <p className="text-[11px] text-primary-500">
+                        SoH [{evaluation.sohInterval[0]}%–{evaluation.sohInterval[1]}%] (±{evaluation.sohUncertaintyPts} pts)
+                      </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-primary-400 mb-0.5">Charging Cycles</p>
-                      <p className="text-sm font-semibold text-primary-700">{battery.cycles.toLocaleString()}</p>
+                      <p className="text-xs text-primary-400 mb-1">Data Tier</p>
+                      <select
+                        aria-label="Select telemetry data tier"
+                        value={dataTier}
+                        onChange={(e) => {
+                          setDataTier(e.target.value as DataTier)
+                          setIsAnalyzing(false)
+                          setCurrentReasoning(0)
+                          setShowRecommendation(false)
+                        }}
+                        className="text-xs font-semibold bg-white border border-primary-200 rounded-lg px-2 py-1 text-primary-800"
+                      >
+                        <option value="FULL_BMS">FULL_BMS (±2 pts)</option>
+                        <option value="SERVICE_CHECK">SERVICE_CHECK (±4 pts)</option>
+                        <option value="BASIC">BASIC (±8 pts)</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -356,7 +375,7 @@ export default function IntelligencePage() {
                 </div>
               </div>
               
-              <div className="grid grid-cols-2 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {recommendations.map((rec) => {
                   const Icon = rec.icon
                   return (
@@ -411,16 +430,16 @@ export default function IntelligencePage() {
                     ))}
                     <div className="pt-4 mt-2 border-t border-primary-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-primary-900 font-medium">
                       <span>
-                        Projected additional life:{' '}
+                        Estimated RUL:{' '}
                         <strong>
-                          {evaluation.estimatedRulMonths > 0
-                            ? `${(evaluation.estimatedRulMonths / 12).toFixed(1)} years`
-                            : '0 years'}
+                          {evaluation.estimatedRulMonths} months
                         </strong>{' '}
-                        <span className="text-xs text-primary-500 font-normal">(illustrative estimate)</span>
+                        <span className="text-xs text-primary-500 font-normal">
+                          (range {evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]} mo, demo estimate)
+                        </span>
                       </span>
                       <span>
-                        Rule confidence: <strong>{evaluation.confidence}%</strong>
+                        Computed Certainty: <strong>{evaluation.certainty}%</strong>
                       </span>
                     </div>
                   </div>

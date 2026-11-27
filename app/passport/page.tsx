@@ -9,6 +9,7 @@ import {
   Search,
   Activity,
   AlertCircle,
+  AlertTriangle,
   TrendingUp,
   Zap,
   ShieldAlert,
@@ -206,6 +207,12 @@ function PassportContent() {
       bg: 'bg-rose-700 text-white',
       badge: 'bg-rose-50 text-rose-800 border-rose-200',
       icon: ShieldAlert,
+    },
+    TEST_REQUIRED: {
+      label: 'Physical Capacity Test Required',
+      bg: 'bg-amber-700 text-white',
+      badge: 'bg-amber-50 text-amber-800 border-amber-200',
+      icon: AlertTriangle,
     },
   }[evaluation.decision]
 
@@ -442,17 +449,22 @@ function PassportContent() {
                 </div>
                 <div className="flex items-center space-x-6 text-right">
                   <div>
-                    <p className="text-xs text-primary-400">Rule confidence</p>
-                    <p className="text-2xl font-bold text-primary-900">{evaluation.confidence}%</p>
+                    <p className="text-xs text-primary-400">Computed Certainty</p>
+                    <p className="text-2xl font-bold text-primary-900">{evaluation.certainty}%</p>
+                    <span className="text-[10px] text-primary-400 block font-normal">
+                      SoH [{evaluation.sohInterval[0]}%–{evaluation.sohInterval[1]}%]
+                    </span>
                   </div>
                   <div>
-                    <p className="text-xs text-primary-400">Projected RUL</p>
+                    <p className="text-xs text-primary-400">Estimated RUL</p>
                     <p className="text-2xl font-bold text-primary-900">
                       {evaluation.estimatedRulMonths > 0
-                        ? `${(evaluation.estimatedRulMonths / 12).toFixed(1)} yrs`
-                        : '0 yrs'}
+                        ? `${evaluation.estimatedRulMonths} mo`
+                        : '0 mo'}
                     </p>
-                    <span className="text-[10px] text-primary-400 block font-normal">(illustrative estimate)</span>
+                    <span className="text-[10px] text-primary-400 block font-normal">
+                      range {evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]} mo (demo estimate)
+                    </span>
                   </div>
                 </div>
               </div>

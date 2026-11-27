@@ -35,7 +35,7 @@ const thermalDecision = decisionEngine(thermalBattery)
 const normalSteps: Step[] = [
   { id: 1, title: 'Battery Enters System', subtitle: `${normalBattery.id} • Health: ${normalBattery.soh}% • ${normalBattery.chemistry}`, icon: Battery },
   { id: 2, title: 'AI Decision Engine Execution', subtitle: `Cycles: ${normalBattery.cycles} • Peak Temp: ${normalBattery.maxTempC}°C • Safe`, icon: Activity },
-  { id: 3, title: `Decision: ${normalDecision.decision}`, subtitle: `Rule confidence: ${normalDecision.confidence}% • Est. RUL: ${(normalDecision.estimatedRulMonths / 12).toFixed(1)} yrs (illustrative estimate)`, icon: CheckCircle },
+  { id: 3, title: `Decision: ${normalDecision.decision}`, subtitle: `Certainty: ${normalDecision.certainty}% • Est. RUL: ${normalDecision.estimatedRulMonths} mo (demo estimate)`, icon: CheckCircle },
   { id: 4, title: 'Marketplace Match', subtitle: 'Stationary BESS storage selected', icon: ShoppingCart },
   { id: 5, title: 'Truck Assigned', subtitle: 'Route optimized • 14km (illustrative estimate)', icon: Truck },
   { id: 6, title: 'Government Registry Updated', subtitle: 'Status synced to National Battery Passport', icon: FileCheck },
@@ -45,7 +45,7 @@ const normalSteps: Step[] = [
 const alertSteps: Step[] = [
   { id: 1, title: 'Thermal Anomaly Detected', subtitle: `${thermalBattery.id} • Temperature: ${thermalBattery.maxTempC}°C (Hazard)`, icon: AlertTriangle, critical: true },
   { id: 2, title: 'AI Decision Engine Execution', subtitle: `Rule triggered: Any safety flag (Temp >= 48°C) -> RECYCLE`, icon: Activity, critical: true },
-  { id: 3, title: `Decision: ${thermalDecision.decision} (Safety Override)`, subtitle: `Rule confidence: ${thermalDecision.confidence}% • Mandatory rule: Never reuse`, icon: AlertTriangle, critical: true },
+  { id: 3, title: `Decision: ${thermalDecision.decision} (Safety Override)`, subtitle: `Certainty: ${thermalDecision.certainty}% • Mandatory rule: Never reuse`, icon: AlertTriangle, critical: true },
   { id: 4, title: 'Emergency Quarantine Protocol', subtitle: 'Battery immediately locked from vehicle propulsion', icon: AlertTriangle, critical: true },
   { id: 5, title: 'Containment Center Assigned', subtitle: 'Nearest hazmat facility: 8.3km (illustrative estimate)', icon: ShoppingCart },
   { id: 6, title: 'Multi-Agency Notifications', subtitle: 'Fleet operator, OEM & safety regulators alerted', icon: FileCheck },
@@ -257,8 +257,8 @@ export default function MissionControlPage() {
                     <p className="text-2xl font-semibold text-white">Instant</p>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4">
-                    <p className="text-sm text-primary-300 mb-1">Rule confidence</p>
-                    <p className="text-2xl font-semibold text-critical-400">{thermalDecision.confidence}%</p>
+                    <p className="text-sm text-primary-300 mb-1">Computed Certainty</p>
+                    <p className="text-2xl font-semibold text-critical-400">{thermalDecision.certainty}%</p>
                   </div>
                   <div className="bg-white/10 rounded-xl p-4">
                     <p className="text-sm text-primary-300 mb-1">Response Time</p>
@@ -277,7 +277,7 @@ export default function MissionControlPage() {
               </>
             ) : (
               <p className="text-primary-300 max-w-2xl mx-auto">
-                Battery {normalBattery.id} evaluated by Decision Engine &rarr; <strong className="text-white">{normalDecision.decision}</strong> (Rule confidence: {normalDecision.confidence}%, est. RUL: {(normalDecision.estimatedRulMonths / 12).toFixed(1)} yrs <span className="text-xs text-primary-400">illustrative estimate</span>) • Circular economy impact: High
+                Battery {normalBattery.id} evaluated by Decision Engine &rarr; <strong className="text-white">{normalDecision.decision}</strong> (Certainty: {normalDecision.certainty}%, est. RUL: {normalDecision.estimatedRulMonths} mo <span className="text-xs text-primary-400">demo estimate</span>) • Circular economy impact: High
               </p>
             )}
           </motion.div>

@@ -114,9 +114,11 @@ export default function AnalysisPage() {
                   <div className="bg-primary-50 rounded-xl p-4">
                     <p className="text-xs text-primary-500 mb-1">Estimated Remaining Life</p>
                     <p className="text-2xl font-semibold text-primary-900">
-                      {(evaluation.estimatedRulMonths / 12).toFixed(1)} years
+                      {evaluation.estimatedRulMonths} months
                     </p>
-                    <span className="text-[10px] text-primary-400 font-normal">(illustrative estimate)</span>
+                    <span className="text-[10px] text-primary-400 font-normal">
+                      Range {evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]} mo (demo estimate)
+                    </span>
                   </div>
                   
                   <div className="bg-success-50 rounded-xl p-4">
@@ -125,8 +127,11 @@ export default function AnalysisPage() {
                   </div>
                   
                   <div className="bg-primary-50 rounded-xl p-4">
-                    <p className="text-xs text-primary-500 mb-1">Rule confidence</p>
-                    <p className="text-2xl font-semibold text-primary-900">{evaluation.confidence}%</p>
+                    <p className="text-xs text-primary-500 mb-1">Computed Certainty</p>
+                    <p className="text-2xl font-semibold text-primary-900">{evaluation.certainty}%</p>
+                    <span className="text-[10px] text-primary-400 font-normal">
+                      SoH interval [{evaluation.sohInterval[0]}%–{evaluation.sohInterval[1]}%]
+                    </span>
                   </div>
                 </div>
               </div>
@@ -217,8 +222,8 @@ export default function AnalysisPage() {
               </div>
 
               <div className="mt-6 pt-6 border-t border-primary-100 flex items-center justify-between">
-                <span className="text-sm text-primary-500">Rule confidence</span>
-                <span className="text-2xl font-semibold text-primary-900">{evaluation.confidence}%</span>
+                <span className="text-sm text-primary-500">Computed certainty</span>
+                <span className="text-2xl font-semibold text-primary-900">{evaluation.certainty}%</span>
               </div>
             </motion.div>
           </div>
