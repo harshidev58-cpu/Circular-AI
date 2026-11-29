@@ -137,4 +137,27 @@ describe('decisionEngine (asymmetric expected-cost)', () => {
     expect(standardNormalCdf(0)).toBeCloseTo(0.5, 5)
     expect(standardNormalCdf(1)).toBeCloseTo(0.84134, 4)
   })
+
+  it('forces TEST_REQUIRED on out-of-distribution input unless safety gate fires', () => {
+    const oodRes = decisionEngine({
+      ...baseInput,
+      soh: 90,
+      outOfDistribution: {
+        isOod: true,
+        reasons: ['ambient_temp_c=4.0°C outside training range [22.0, 43.0]°C'],
+      },
+    })
+    expect(oodRes.decision).toBe('TEST_REQUIRED')
+    expect(oodRes.oodTriggered).toBe(true)
+    expect(oodRes.reasons[0]).toContain('Out-of-distribution')
+
+    // Hard safety gate still overrides OOD -> RECYCLE
+    const safetyAndOod = decisionEngine({
+      ...baseInput,
+      soh: 90,
+      maxTempC: 50,
+      outOfDistribution: { isOod: true, reasons: ['unseen load'] },
+    })
+    expect(safetyAndOod.decision).toBe('RECYCLE')
+  })
 })

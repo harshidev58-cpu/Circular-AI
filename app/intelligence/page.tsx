@@ -10,12 +10,24 @@ import { decisionEngine, DataTier } from '@/src/lib/decisionEngine'
 export default function IntelligencePage() {
   const [selectedBatteryId, setSelectedBatteryId] = useState('IND-EVB-2045')
   const [dataTier, setDataTier] = useState<DataTier>('FULL_BMS')
+  const [simulateOod, setSimulateOod] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [currentReasoning, setCurrentReasoning] = useState(0)
   const [showRecommendation, setShowRecommendation] = useState(false)
 
   const battery: SimulatedBattery = getBatteryById(selectedBatteryId)
-  const evaluation = decisionEngine({ ...battery, dataTier })
+  const evaluation = decisionEngine({
+    ...battery,
+    dataTier,
+    outOfDistribution: simulateOod
+      ? {
+          isOod: true,
+          reasons: [
+            'Operating condition (e.g., 4 °C / 4A load) falls outside training range',
+          ],
+        }
+      : undefined,
+  })
 
   // Dynamic reasoning steps derived purely from the decision engine's output
   const reasoningSteps = evaluation.reasons.map((text) => {
@@ -266,6 +278,20 @@ export default function IntelligencePage() {
                       </select>
                     </div>
                   </div>
+
+                  <label className="flex items-center space-x-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 cursor-pointer text-left">
+                    <input
+                      type="checkbox"
+                      checked={simulateOod}
+                      onChange={(e) => {
+                        setSimulateOod(e.target.checked)
+                        setIsAnalyzing(false)
+                        setCurrentReasoning(0)
+                        setShowRecommendation(false)
+                      }}
+                    />
+                    <span>Simulate Out-of-Distribution (unseen temp / load) &rarr; force TEST_REQUIRED</span>
+                  </label>
                 </div>
 
                 {!isAnalyzing && !showRecommendation && (

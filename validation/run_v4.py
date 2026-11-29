@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-CircularAI India — Operating-Condition Features & Leave-One-Condition-Out Validation (v4)
+CircularAI India — Operating-Condition Features, Feature Ablation,
+Temp-Normalized SoH, OOD Gating & Leave-One-Condition-Out Validation (v4)
 Saves results to validation/results_v4.json without modifying results_v1/v2/v3.
 """
 
@@ -34,9 +35,7 @@ BASE_DIR = Path(__file__).resolve().parent
 EXTRACTED_DIR = BASE_DIR / "data" / "extracted"
 RESULTS_V4_PATH = BASE_DIR / "results_v4.json"
 
-FEATURE_COLS_V4 = [
-    "ambient_temp_c",
-    "mean_current_a",
+BASE_FEATURES = [
     "cycle",
     "discharge_duration_s",
     "mean_voltage",
@@ -46,6 +45,21 @@ FEATURE_COLS_V4 = [
     "max_temp_c",
     "temp_rise_c",
 ]
+
+FEATURE_COLS_V4 = [
+    "ambient_temp_c",
+    "mean_current_a",
+    *BASE_FEATURES,
+]
+
+ABLATION_SETS = {
+    "base_8": BASE_FEATURES,
+    "base_8 + op_cond (amb_temp, current)": FEATURE_COLS_V4,
+    "op_cond + v_std": [*FEATURE_COLS_V4, "v_std"],
+    "op_cond + charge_duration_s": [*FEATURE_COLS_V4, "charge_duration_s"],
+    "op_cond + impedance (Re, Rct)": [*FEATURE_COLS_V4, "re_ohm", "rct_ohm"],
+    "all_14_features": [*FEATURE_COLS_V4, "v_std", "charge_duration_s", "re_ohm", "rct_ohm"],
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -79,15 +93,21 @@ def make_model(name: str):
     raise ValueError(name)
 
 
-def fit_inner_and_predict(outer_tr: pd.DataFrame, outer_te: pd.DataFrame, model_name: str):
+def fit_inner_and_predict(
+    outer_tr: pd.DataFrame,
+    outer_te: pd.DataFrame,
+    model_name: str,
+    feature_cols: list[str],
+    target_col: str = "soh",
+):
     inner_cells = sorted(outer_tr["cell_id"].unique().tolist())
     inner_oof = []
     for val_c in inner_cells:
         in_tr = outer_tr[outer_tr["cell_id"] != val_c]
         in_va = outer_tr[outer_tr["cell_id"] == val_c].copy()
         m_in = make_model(model_name)
-        m_in.fit(in_tr[FEATURE_COLS_V4].values, in_tr["soh"].values)
-        in_va["raw_pred"] = np.clip(m_in.predict(in_va[FEATURE_COLS_V4].values), 0.0, 105.0)
+        m_in.fit(in_tr[feature_cols].values, in_tr[target_col].values)
+        in_va["raw_pred"] = np.clip(m_in.predict(in_va[feature_cols].values), 0.0, 105.0)
         inner_oof.append(in_va)
     inner_oof_df = pd.concat(inner_oof, ignore_index=True)
 
@@ -102,7 +122,7 @@ def fit_inner_and_predict(outer_tr: pd.DataFrame, outer_te: pd.DataFrame, model_
                 for vc in inner_cells
             ]
         )
-        mae_w = mean_absolute_error(inner_oof_df["soh"].values, sm_all)
+        mae_w = mean_absolute_error(inner_oof_df[target_col].values, sm_all)
         if mae_w < best_w_mae:
             best_w_mae = mae_w
             best_w = w
@@ -114,9 +134,9 @@ def fit_inner_and_predict(outer_tr: pd.DataFrame, outer_te: pd.DataFrame, model_
         sm_inner.append(sub)
     sm_inner_df = pd.concat(sm_inner, ignore_index=True)
 
-    abs_res = np.abs(sm_inner_df["sm_pred"].values - sm_inner_df["soh"].values)
+    abs_res = np.abs(sm_inner_df["sm_pred"].values - sm_inner_df[target_col].values)
     inner_rmse = float(
-        root_mean_squared_error(sm_inner_df["soh"].values, sm_inner_df["sm_pred"].values)
+        root_mean_squared_error(sm_inner_df[target_col].values, sm_inner_df["sm_pred"].values)
     )
     deficit_in = np.maximum(0.0, 80.0 - sm_inner_df["sm_pred"].values)
     sigma_reg = LinearRegression()
@@ -135,33 +155,38 @@ def fit_inner_and_predict(outer_tr: pd.DataFrame, outer_te: pd.DataFrame, model_
             best_ratio = ratio
 
     m_out = make_model(model_name)
-    m_out.fit(outer_tr[FEATURE_COLS_V4].values, outer_tr["soh"].values)
-    raw_test = np.clip(m_out.predict(outer_te[FEATURE_COLS_V4].values), 0.0, 105.0)
+    m_out.fit(outer_tr[feature_cols].values, outer_tr[target_col].values)
+    raw_test = np.clip(m_out.predict(outer_te[feature_cols].values), 0.0, 105.0)
 
-    # Apply causal smoothing per cell in outer_te
-    sm_parts = []
-    for cid in outer_te["cell_id"].unique():
-        mask = outer_te["cell_id"] == cid
-        sm_parts.append((mask, causal_rolling_median(raw_test[mask.values], best_w)))
     sm_test = np.empty_like(raw_test)
-    for mask, vals in sm_parts:
-        sm_test[mask.values] = vals
+    for cid in outer_te["cell_id"].unique():
+        mask = (outer_te["cell_id"] == cid).values
+        sm_test[mask] = causal_rolling_median(raw_test[mask], best_w)
 
     deficit_te = np.maximum(0.0, 80.0 - sm_test)
     sigma_test = np.clip(intercept + slope * deficit_te, inner_rmse, 15.0)
     return raw_test, sm_test, sigma_test, best_w, best_ratio
 
 
-def summarize_oof(oof_df: pd.DataFrame) -> dict:
-    nested_preds = [
-        route_asymmetric(s, t, sig, c_unsafe=float(cu))
-        for s, t, sig, cu in zip(
-            oof_df["pred_soh"], oof_df["max_temp_c"], oof_df["sigma_het"], oof_df["tuned_c_unsafe"]
-        )
-    ]
+def summarize_oof(oof_df: pd.DataFrame, target_col: str = "soh", apply_ood: bool = False) -> dict:
+    nested_preds = []
+    for s, t, sig, cu, ood in zip(
+        oof_df["pred_soh"],
+        oof_df["max_temp_c"],
+        oof_df["sigma_het"],
+        oof_df["tuned_c_unsafe"],
+        oof_df["is_ood"] if "is_ood" in oof_df.columns else [False] * len(oof_df),
+    ):
+        if t >= 48.0:
+            nested_preds.append("RECYCLE")
+        elif apply_ood and ood:
+            nested_preds.append("TEST_REQUIRED")
+        else:
+            nested_preds.append(route_asymmetric(s, t, sig, c_unsafe=float(cu)))
+
     nested_gt = [
         route_asymmetric(s, t, None)
-        for s, t in zip(oof_df["soh"], oof_df["max_temp_c"])
+        for s, t in zip(oof_df[target_col], oof_df["max_temp_c"])
     ]
     gt_lvl = np.array([LEVEL_MAP[r] for r in nested_gt])
     pred_lvl = np.array([LEVEL_MAP.get(r, -1) for r in nested_preds])
@@ -170,11 +195,11 @@ def summarize_oof(oof_df: pd.DataFrame) -> dict:
     test_mask = np.array([r == "TEST_REQUIRED" for r in nested_preds])
     decided_mask = ~test_mask
 
-    abs_err = np.abs(oof_df["pred_soh"].values - oof_df["soh"].values)
-    return {
+    abs_err = np.abs(oof_df["pred_soh"].values - oof_df[target_col].values)
+    out = {
         "n": int(len(oof_df)),
-        "soh_mae_pts": round(float(mean_absolute_error(oof_df["soh"], oof_df["pred_soh"])), 2),
-        "soh_rmse_pts": round(float(root_mean_squared_error(oof_df["soh"], oof_df["pred_soh"])), 2),
+        "soh_mae_pts": round(float(mean_absolute_error(oof_df[target_col], oof_df["pred_soh"])), 2),
+        "soh_rmse_pts": round(float(root_mean_squared_error(oof_df[target_col], oof_df["pred_soh"])), 2),
         "cov80_pct": round(float(np.mean(abs_err <= 1.2816 * oof_df["sigma_het"].values) * 100.0), 1),
         "cov90_pct": round(float(np.mean(abs_err <= 1.6449 * oof_df["sigma_het"].values) * 100.0), 1),
         "unsafe_count": int(unsafe_mask.sum()),
@@ -187,15 +212,26 @@ def summarize_oof(oof_df: pd.DataFrame) -> dict:
             float(np.mean(np.array(nested_gt)[decided_mask] == np.array(nested_preds)[decided_mask]) * 100.0), 2
         ) if decided_mask.any() else 0.0,
     }
+    if "is_ood" in oof_df.columns:
+        out["ood_fired_count"] = int(oof_df["is_ood"].sum())
+        out["ood_fired_pct"] = round(float(oof_df["is_ood"].mean() * 100.0), 2)
+    return out
 
 
-def run_pooled_lobo(df: pd.DataFrame, model_name: str) -> dict:
+def run_pooled_lobo(
+    df: pd.DataFrame,
+    model_name: str,
+    feature_cols: list[str],
+    target_col: str = "soh",
+) -> dict:
     cells = sorted(df["cell_id"].unique().tolist())
     oof_rows = []
     for test_c in cells:
         outer_tr = df[df["cell_id"] != test_c].copy()
         outer_te = df[df["cell_id"] == test_c].copy()
-        raw_t, sm_t, sig_t, bw, br = fit_inner_and_predict(outer_tr, outer_te, model_name)
+        raw_t, sm_t, sig_t, bw, br = fit_inner_and_predict(
+            outer_tr, outer_te, model_name, feature_cols, target_col
+        )
         outer_te["raw_pred"] = raw_t
         outer_te["pred_soh"] = sm_t
         outer_te["sigma_het"] = sig_t
@@ -203,31 +239,53 @@ def run_pooled_lobo(df: pd.DataFrame, model_name: str) -> dict:
         outer_te["tuned_c_unsafe"] = br
         oof_rows.append(outer_te)
     oof_df = pd.concat(oof_rows, ignore_index=True)
-    return summarize_oof(oof_df)
+    return summarize_oof(oof_df, target_col=target_col)
 
 
-def run_leave_one_condition_out(df: pd.DataFrame, model_name: str) -> dict:
+def run_leave_one_condition_out(df: pd.DataFrame, model_name: str, feature_cols: list[str]) -> dict:
     conditions = sorted(df["dataset_id"].unique().tolist())
     per_condition = {}
     oof_rows = []
     for cond in conditions:
         outer_tr = df[df["dataset_id"] != cond].copy()
         outer_te = df[df["dataset_id"] == cond].copy()
-        raw_t, sm_t, sig_t, bw, br = fit_inner_and_predict(outer_tr, outer_te, model_name)
+        raw_t, sm_t, sig_t, bw, br = fit_inner_and_predict(
+            outer_tr, outer_te, model_name, feature_cols, "soh"
+        )
         outer_te["raw_pred"] = raw_t
         outer_te["pred_soh"] = sm_t
         outer_te["sigma_het"] = sig_t
         outer_te["tuned_w"] = bw
         outer_te["tuned_c_unsafe"] = br
+
+        # OOD check against training-fold operating condition bounds (ambient_temp_c, mean_current_a)
+        amb_min, amb_max = outer_tr["ambient_temp_c"].min(), outer_tr["ambient_temp_c"].max()
+        cur_min, cur_max = outer_tr["mean_current_a"].min(), outer_tr["mean_current_a"].max()
+        ood_flags = (
+            (outer_te["ambient_temp_c"] < amb_min - 0.5)
+            | (outer_te["ambient_temp_c"] > amb_max + 0.5)
+            | (outer_te["mean_current_a"] < cur_min - 0.2)
+            | (outer_te["mean_current_a"] > cur_max + 0.2)
+        )
+        outer_te["is_ood"] = ood_flags.values
+
+        no_ood = summarize_oof(outer_te, "soh", apply_ood=False)
+        with_ood = summarize_oof(outer_te, "soh", apply_ood=True)
         per_condition[cond] = {
             "cells": int(outer_te["cell_id"].nunique()),
             "tuned_w": int(bw),
             "tuned_c_unsafe": int(br),
-            **summarize_oof(outer_te),
+            "no_ood": no_ood,
+            "with_ood": with_ood,
         }
         oof_rows.append(outer_te)
-    pooled_loco = summarize_oof(pd.concat(oof_rows, ignore_index=True))
-    return {"per_condition": per_condition, "overall": pooled_loco}
+
+    pooled_df = pd.concat(oof_rows, ignore_index=True)
+    return {
+        "per_condition": per_condition,
+        "overall_no_ood": summarize_oof(pooled_df, "soh", apply_ood=False),
+        "overall_with_ood": summarize_oof(pooled_df, "soh", apply_ood=True),
+    }
 
 
 def main():
@@ -235,7 +293,6 @@ def main():
     file_hashes = {p.name: sha256_file(p) for p in sorted(all_paths)}
 
     pooled_raw = pd.concat(by_dataset.values(), ignore_index=True)
-    # Filter documented immediate-cutoff glitch cycles (< 0.2 Ah) in B0042-B0044 (see DIAGNOSIS_V4.md)
     glitch_mask = (pooled_raw["cell_id"].isin(["B0042", "B0043", "B0044"])) & (
         pooled_raw["capacity"] < 0.2
     )
@@ -247,24 +304,32 @@ def main():
         f"(excluded {excluded_glitch_cycles} immediate-cutoff glitch cycles from B0042-B0044)"
     )
 
-    ridge_pooled = run_pooled_lobo(df_clean, "Ridge(alpha=10)")
-    gbr_pooled = run_pooled_lobo(df_clean, "GradientBoosting")
-
-    # Keep simpler Ridge unless GBR is clearly better on held-out cells
+    ridge_pooled = run_pooled_lobo(df_clean, "Ridge(alpha=10)", FEATURE_COLS_V4, "soh")
+    gbr_pooled = run_pooled_lobo(df_clean, "GradientBoosting", FEATURE_COLS_V4, "soh")
     chosen_model = "Ridge(alpha=10)"
-    if gbr_pooled["soh_mae_pts"] + 0.5 < ridge_pooled["soh_mae_pts"] and gbr_pooled["unsafe_pct"] <= ridge_pooled["unsafe_pct"]:
+    if (
+        gbr_pooled["soh_mae_pts"] + 0.5 < ridge_pooled["soh_mae_pts"]
+        and gbr_pooled["unsafe_pct"] <= ridge_pooled["unsafe_pct"]
+    ):
         chosen_model = "GradientBoosting"
 
-    print("Pooled Ridge:", ridge_pooled)
-    print("Pooled GBR:  ", gbr_pooled)
-    print("Chosen model:", chosen_model)
+    # Feature ablation on held-out cells (Ridge)
+    ablation = {}
+    for label, fcols in ABLATION_SETS.items():
+        print(f"Running ablation: {label} ({len(fcols)} features)...")
+        ablation[label] = run_pooled_lobo(df_clean, chosen_model, fcols, "soh")
 
-    loco_res = run_leave_one_condition_out(df_clean, chosen_model)
-    print("Leave-One-Condition-Out:", json.dumps(loco_res, indent=2))
+    # With vs without temperature-normalized SoH
+    print("Running temperature-normalized SoH comparison...")
+    temp_norm_res = run_pooled_lobo(df_clean, chosen_model, FEATURE_COLS_V4, "soh_temp_norm")
+
+    # Leave-One-Condition-Out with OOD gating
+    print("Running Leave-One-Condition-Out with OOD gating...")
+    loco_res = run_leave_one_condition_out(df_clean, chosen_model, FEATURE_COLS_V4)
 
     results_v4 = {
         "status": "completed",
-        "version": "v4-operating-conditions",
+        "version": "v4-operating-conditions-ablation-ood",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": get_git_commit(),
         "seed": SEED,
@@ -282,13 +347,23 @@ def main():
             "ridge": ridge_pooled,
             "gradient_boosting": gbr_pooled,
         },
+        "feature_ablation": ablation,
+        "soh_normalization_comparison": {
+            "without_temp_norm": ridge_pooled,
+            "with_temp_norm": temp_norm_res,
+        },
         "leave_one_condition_out": loco_res,
     }
 
     with open(RESULTS_V4_PATH, "w", encoding="utf-8") as f:
         json.dump(results_v4, f, indent=2)
 
-    print(f"Wrote v4 results to {RESULTS_V4_PATH}")
+    print("Ablation summary:")
+    for k, v in ablation.items():
+        print(f"  {k:40s} | MAE={v['soh_mae_pts']:5.2f} | RMSE={v['soh_rmse_pts']:5.2f} | unsafe={v['unsafe_pct']:4.2f}% | defer={v['test_required_pct']:5.2f}%")
+    print("Temp-norm comparison: without=", ridge_pooled["soh_mae_pts"], "with=", temp_norm_res["soh_mae_pts"])
+    print("LOCO overall no_ood=", loco_res["overall_no_ood"])
+    print("LOCO overall with_ood=", loco_res["overall_with_ood"])
 
 
 if __name__ == "__main__":

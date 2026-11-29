@@ -314,33 +314,94 @@ export default function ValidationPage() {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <h3 className="text-sm font-semibold text-primary-900 mb-2">Leave-One-Condition-Out (Held-Out Regime)</h3>
+                  <h3 className="text-sm font-semibold text-primary-900 mb-2">Leave-One-Condition-Out &amp; OOD Firing Rate</h3>
                   <table className="w-full text-xs text-left">
                     <thead>
                       <tr className="border-b border-primary-100 text-primary-500 uppercase">
-                        <th className="py-2 pr-3">Held-Out Condition</th>
-                        <th className="py-2 pr-3">MAE / RMSE</th>
-                        <th className="py-2 pr-3">Cov 80%</th>
-                        <th className="py-2 pr-3">Unsafe</th>
-                        <th className="py-2">TEST_REQ</th>
+                        <th className="py-2 pr-2">Held-Out Condition</th>
+                        <th className="py-2 pr-2">MAE / RMSE</th>
+                        <th className="py-2 pr-2">Cov 80%</th>
+                        <th className="py-2 pr-2">OOD Fired</th>
+                        <th className="py-2 pr-2">Unsafe</th>
+                        <th className="py-2">TEST_REQ (OOD)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-primary-100">
                       {Object.entries(v4.leave_one_condition_out?.per_condition || {}).map(([cond, c]: [string, any]) => (
                         <tr key={cond}>
-                          <td className="py-2 pr-3 font-semibold">{cond}</td>
-                          <td className="py-2 pr-3">{c.soh_mae_pts} / {c.soh_rmse_pts}</td>
-                          <td className="py-2 pr-3">{c.cov80_pct}%</td>
-                          <td className="py-2 pr-3">{c.unsafe_pct}% ({c.unsafe_count})</td>
-                          <td className="py-2">{c.test_required_pct}%</td>
+                          <td className="py-2 pr-2 font-semibold">{cond}</td>
+                          <td className="py-2 pr-2">{c.no_ood.soh_mae_pts} / {c.no_ood.soh_rmse_pts}</td>
+                          <td className="py-2 pr-2">{c.no_ood.cov80_pct}%</td>
+                          <td className="py-2 pr-2">{c.with_ood.ood_fired_pct}%</td>
+                          <td className="py-2 pr-2">{c.with_ood.unsafe_pct}% ({c.with_ood.unsafe_count})</td>
+                          <td className="py-2">{c.no_ood.test_required_pct}% &rarr; {c.with_ood.test_required_pct}%</td>
                         </tr>
                       ))}
                       <tr className="bg-primary-50 font-semibold">
-                        <td className="py-2 pr-3">LOCO Overall (1,310 cyc)</td>
-                        <td className="py-2 pr-3">{v4.leave_one_condition_out.overall.soh_mae_pts} / {v4.leave_one_condition_out.overall.soh_rmse_pts}</td>
-                        <td className="py-2 pr-3">{v4.leave_one_condition_out.overall.cov80_pct}%</td>
-                        <td className="py-2 pr-3">{v4.leave_one_condition_out.overall.unsafe_pct}% ({v4.leave_one_condition_out.overall.unsafe_count})</td>
-                        <td className="py-2">{v4.leave_one_condition_out.overall.test_required_pct}%</td>
+                        <td className="py-2 pr-2">LOCO Overall (1,310 cyc)</td>
+                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_no_ood.soh_mae_pts} / {v4.leave_one_condition_out.overall_no_ood.soh_rmse_pts}</td>
+                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_no_ood.cov80_pct}%</td>
+                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_with_ood.ood_fired_pct}%</td>
+                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_with_ood.unsafe_pct}% ({v4.leave_one_condition_out.overall_with_ood.unsafe_count})</td>
+                        <td className="py-2">{v4.leave_one_condition_out.overall_no_ood.test_required_pct}% &rarr; {v4.leave_one_condition_out.overall_with_ood.test_required_pct}%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Feature Ablation & Temp-Normalized SoH */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="overflow-x-auto">
+                  <h3 className="text-sm font-semibold text-primary-900 mb-2">Feature Ablation on Held-Out Cells (Pooled Ridge)</h3>
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                        <th className="py-2 pr-2">Feature Set</th>
+                        <th className="py-2 pr-2">MAE / RMSE</th>
+                        <th className="py-2 pr-2">Unsafe</th>
+                        <th className="py-2">TEST_REQ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-primary-100">
+                      {Object.entries(v4.feature_ablation || {}).map(([label, m]: [string, any]) => (
+                        <tr key={label}>
+                          <td className="py-2 pr-2 font-medium">{label}</td>
+                          <td className="py-2 pr-2">{m.soh_mae_pts} / {m.soh_rmse_pts}</td>
+                          <td className="py-2 pr-2">{m.unsafe_pct}% ({m.unsafe_count})</td>
+                          <td className="py-2">{m.test_required_pct}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <h3 className="text-sm font-semibold text-primary-900 mb-2">Per-Cell Temperature-Normalized SoH Comparison</h3>
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                        <th className="py-2 pr-2">SoH Target</th>
+                        <th className="py-2 pr-2">MAE / RMSE</th>
+                        <th className="py-2 pr-2">Cov 80%</th>
+                        <th className="py-2 pr-2">Unsafe</th>
+                        <th className="py-2">TEST_REQ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-primary-100">
+                      <tr>
+                        <td className="py-2 pr-2 font-medium">Without Temp Norm (Cycle-1 baseline)</td>
+                        <td className="py-2 pr-2">{v4.soh_normalization_comparison.without_temp_norm.soh_mae_pts} / {v4.soh_normalization_comparison.without_temp_norm.soh_rmse_pts}</td>
+                        <td className="py-2 pr-2">{v4.soh_normalization_comparison.without_temp_norm.cov80_pct}%</td>
+                        <td className="py-2 pr-2">{v4.soh_normalization_comparison.without_temp_norm.unsafe_pct}% ({v4.soh_normalization_comparison.without_temp_norm.unsafe_count})</td>
+                        <td className="py-2">{v4.soh_normalization_comparison.without_temp_norm.test_required_pct}%</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 pr-2 font-medium">With Temp Norm (Own-temp baseline)</td>
+                        <td className="py-2 pr-2">{v4.soh_normalization_comparison.with_temp_norm.soh_mae_pts} / {v4.soh_normalization_comparison.with_temp_norm.soh_rmse_pts}</td>
+                        <td className="py-2 pr-2">{v4.soh_normalization_comparison.with_temp_norm.cov80_pct}%</td>
+                        <td className="py-2 pr-2">{v4.soh_normalization_comparison.with_temp_norm.unsafe_pct}% ({v4.soh_normalization_comparison.with_temp_norm.unsafe_count})</td>
+                        <td className="py-2">{v4.soh_normalization_comparison.with_temp_norm.test_required_pct}%</td>
                       </tr>
                     </tbody>
                   </table>
@@ -351,7 +412,7 @@ export default function ValidationPage() {
               <div className="bg-sky-50 border border-sky-200 rounded-2xl p-5">
                 <h3 className="text-sm font-semibold text-sky-900 mb-1.5">What This Means in Plain Language</h3>
                 <p className="text-xs text-sky-900/90 leading-relaxed">
-                  When the model knows the battery&apos;s operating temperature and discharge current (and excludes obvious sensor/cutoff glitches), a simple linear Ridge model estimates SoH within <strong>{v4.pooled_nested_lobo.ridge.soh_mae_pts} percentage points</strong> across all 18 cells, keeps unsafe routing down to <strong>{v4.pooled_nested_lobo.ridge.unsafe_pct}%</strong> ({v4.pooled_nested_lobo.ridge.unsafe_count} of 1,310 cycles), and calibrates uncertainty right on target ({v4.pooled_nested_lobo.ridge.cov80_pct}% for nominal 80%). However, when tested on a <em>brand-new temperature or load profile it has never seen</em> (Leave-One-Condition-Out), error rises to {v4.leave_one_condition_out.overall.soh_mae_pts} pts and uncertainty intervals under-cover ({v4.leave_one_condition_out.overall.cov80_pct}% vs. 80% nominal) — proving that field deployment in India will require calibration data from local operating conditions and chemistries (including LFP, which is not yet tested).
+                  When the model knows the battery&apos;s operating temperature and discharge current (and excludes obvious sensor/cutoff glitches), a simple linear Ridge model estimates SoH within <strong>{v4.pooled_nested_lobo.ridge.soh_mae_pts} percentage points</strong> across all 18 cells, keeps unsafe routing down to <strong>{v4.pooled_nested_lobo.ridge.unsafe_pct}%</strong> ({v4.pooled_nested_lobo.ridge.unsafe_count} of 1,310 cycles), and calibrates uncertainty right on target ({v4.pooled_nested_lobo.ridge.cov80_pct}% for nominal 80%). Adding voltage spread (<code>v_std</code>) helps further (MAE 3.76, unsafe 0.08%), whereas noisy NASA impedance (<code>Re, Rct</code>) hurts MAE (4.27). When tested on a <em>brand-new temperature or load profile</em> (Leave-One-Condition-Out), error rises to {v4.leave_one_condition_out.overall_no_ood.soh_mae_pts} pts and uncertainty intervals under-cover ({v4.leave_one_condition_out.overall_no_ood.cov80_pct}% vs. 80% nominal); the out-of-distribution (OOD) check fires on {v4.leave_one_condition_out.overall_with_ood.ood_fired_pct}% of cycles (100% on unseen 4 °C and 43 °C) to force physical testing.
                 </p>
               </div>
             </div>

@@ -114,6 +114,11 @@ export interface BatteryDecisionInput {
   internalResistanceGrowthPct?: number
   /** Optional cost parameter overrides for sensitivity analysis */
   costConfig?: Partial<CostConfig>
+  /** Optional out-of-distribution (OOD) check against training-set feature bounds */
+  outOfDistribution?: {
+    isOod: boolean
+    reasons: string[]
+  }
 }
 
 export interface LevelProbabilities {
@@ -142,6 +147,8 @@ export interface DecisionOutput {
   nearestThreshold: number
   dataTier: DataTier
   triggeredSafetySignal?: string
+  oodTriggered?: boolean
+  oodReasons?: string[]
   levelProbabilities: LevelProbabilities
   expectedCostByAction: ExpectedCostByAction
   reasons: string[]
@@ -216,6 +223,7 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
     cellVoltageDeltaMv,
     internalResistanceGrowthPct,
     costConfig: costOverrides,
+    outOfDistribution,
   } = input
 
   const cfg = getThresholdsForChemistry(chemistry)
@@ -379,8 +387,9 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
   }
 
   const provisionalDecision = levelToRoute(bestCommit.level)
+  const isOod = Boolean(outOfDistribution?.isOod)
   const decision: LifecycleDecision =
-    costTest < bestCommit.cost ? 'TEST_REQUIRED' : provisionalDecision
+    isOod || costTest < bestCommit.cost ? 'TEST_REQUIRED' : provisionalDecision
 
   const certainty = Math.round(probs[bestCommit.level] * 100)
 
@@ -402,7 +411,14 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
     `Maximum temperature is ${maxTempC}°C (limit ${cfg.criticalTempC}°C); ${cycles.toLocaleString()} cycles over ${ageMonths} months (${chemistry}).`,
   ]
 
-  if (decision === 'TEST_REQUIRED') {
+  if (isOod) {
+    const oodList = outOfDistribution?.reasons?.length
+      ? outOfDistribution.reasons.join('; ')
+      : 'Input operating condition or feature values fall outside training distribution'
+    reasons.unshift(
+      `Out-of-distribution (OOD) check triggered -> TEST_REQUIRED: ${oodList}.`
+    )
+  } else if (decision === 'TEST_REQUIRED') {
     reasons.unshift(
       `TEST_REQUIRED minimizes expected cost (${costTest.toFixed(2)} < ${bestCommit.cost.toFixed(2)} for ${provisionalDecision}); physical capacity test recommended.`
     )
@@ -424,6 +440,8 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
     sohInterval,
     nearestThreshold,
     dataTier,
+    oodTriggered: isOod,
+    oodReasons: isOod ? outOfDistribution?.reasons || [] : [],
     levelProbabilities: {
       recycle: Number(p0.toFixed(4)),
       secondLifeOrRepair: Number(p1.toFixed(4)),
