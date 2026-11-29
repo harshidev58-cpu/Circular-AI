@@ -12,6 +12,7 @@ const coreNavItems = [
   { href: '/intelligence', label: 'Reasoning' },
   { href: '/analysis', label: 'Analysis' },
   { href: '/validation', label: 'Validation' },
+  { href: '/economics', label: 'Economics' },
   { href: '/roadmap', label: 'Roadmap' },
   { href: '/about', label: 'About' },
 ]

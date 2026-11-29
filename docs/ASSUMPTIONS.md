@@ -36,3 +36,18 @@ All numbers below are **no source: placeholder** values retained strictly for il
 | `/command` | Simulated CO₂ saved & estimated value | `₹31,250`, `847 kg` | Illustrative estimate (no source: placeholder) |
 | `/mission` | Hazmat facility distance & ETA | `8.3 km`, `22 minutes` | Illustrative estimate (no source: placeholder) |
 | `/passport` | Smart charging life extension & lifetime savings | `+18%`, `₹28,000` | Illustrative estimate (no source: placeholder) |
+
+## 3. Economics Model Placeholder Constants (`src/lib/economics.ts`)
+
+All constants in `ECONOMICS_ASSUMPTIONS` are **placeholder assumptions** (not verified market prices):
+
+| Constant | Value | Status |
+|---|---|---|
+| `newPackPricePerKwhInr` | `₹12,000 / kWh` | Placeholder assumption |
+| `packCapacityKwh` | `40 kWh` | Placeholder assumption |
+| `secondLifePriceRatio` | `0.42` (42% of new/kWh × SoH) | Placeholder assumption |
+| `secondLifeRefurbCostInr` | `₹25,000` | Placeholder assumption |
+| `repairCostInr` | `₹35,000` | Placeholder assumption |
+| `recyclingRecoveryPerKwhInr` | `₹2,200 / kWh` | Placeholder assumption |
+| `failureRiskCostInr` | `₹250,000` | Placeholder assumption |
+

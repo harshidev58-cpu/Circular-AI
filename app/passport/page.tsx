@@ -23,6 +23,7 @@ import {
 import Navbar from '@/components/Navbar'
 import { simulatedBatteries, getBatteryById } from '@/src/data/batteries'
 import { decisionEngine } from '@/src/lib/decisionEngine'
+import { evaluateEconomics } from '@/src/lib/economics'
 
 function PassportContent() {
   const searchParams = useSearchParams()
@@ -50,6 +51,7 @@ function PassportContent() {
 
   const batteryData = getBatteryById(searchQuery)
   const evaluation = decisionEngine(batteryData)
+  const economics = evaluateEconomics(batteryData)
 
   const qrUrl = `${origin || (typeof window !== 'undefined' ? window.location.origin : '')}/passport?id=${batteryData.id}`
 
@@ -484,6 +486,29 @@ function PassportContent() {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              <div className="mt-6 pt-5 border-t border-primary-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-1">
+                    Technical/Safety Route vs. Economic Best Route (Placeholder Assumptions)
+                  </p>
+                  <p className="text-sm text-primary-800">
+                    Technical/Safety: <strong>{evaluation.decision}</strong> • Economic Best:{' '}
+                    <strong>{economics.economicBestRoute}</strong>
+                  </p>
+                  {economics.differsFromTechnical && (
+                    <p className="text-xs text-amber-800 mt-1">
+                      {economics.explanation}
+                    </p>
+                  )}
+                </div>
+                <Link
+                  href="/economics"
+                  className="text-xs font-semibold text-primary-900 underline whitespace-nowrap"
+                >
+                  Open Economics Sensitivity &rarr;
+                </Link>
               </div>
             </motion.div>
 
