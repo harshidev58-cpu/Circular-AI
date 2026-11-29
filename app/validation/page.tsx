@@ -13,73 +13,29 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Scatter,
   ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
-  ReferenceLine,
 } from 'recharts'
 import Navbar from '@/components/Navbar'
 import rawResults from '@/validation/results.json'
+import rawV1 from '@/validation/results_v1.json'
 
-interface PerBatteryMetric {
-  battery_id: string
-  cycles: number
-  soh_min: number
-  soh_max: number
-  soh_mae_pts: number
-  soh_rmse_pts: number
-  rul_80_mae_cycles: number
-  rul_70_mae_cycles: number
-  rul_60_mae_cycles: number
-}
-
-interface PlotPoint {
-  battery_id: string
-  cycle: number
-  actual_soh: number
-  predicted_soh: number
-  error_pts: number
-}
-
-interface ValidationResults {
-  status: string
-  dataset?: {
-    name: string
-    citation: string
-    batteries: string[]
-    total_discharge_cycles: number
-  }
-  split_method?: string
-  estimator?: string
-  metrics?: {
-    soh_mae_pts: number
-    soh_rmse_pts: number
-    rul_80_mae_cycles: number
-    rul_70_mae_cycles: number
-    rul_60_mae_cycles: number
-    rul_80_rmse_cycles: number
-    rul_70_rmse_cycles: number
-    rul_60_rmse_cycles: number
-  }
-  decision_agreement?: {
-    uncertainty_used_pts: number
-    overall_agreement_pct: number
-    decided_agreement_pct: number
-    test_required_pct: number
-    dangerous_error_pct: number
-    dangerous_error_count: number
-  }
-  per_battery?: PerBatteryMetric[]
-  plot_points?: PlotPoint[]
-}
-
-const results = rawResults as ValidationResults
+const results = rawResults as Record<string, any>
+const v1 = rawV1 as Record<string, any>
 
 export default function ValidationPage() {
-  const isCompleted = results.status === 'completed' && results.metrics && results.decision_agreement
+  const isCompleted =
+    results.status === 'completed' && results.metrics && results.decision_agreement
+
+  const cmEntries = results.decision_agreement?.confusion_matrix || {}
+  const cmCols = ['CONTINUE_EV', 'SECOND_LIFE', 'RECYCLE', 'TEST_REQUIRED']
 
   return (
     <div className="min-h-screen bg-primary-50">
@@ -89,13 +45,13 @@ export default function ValidationPage() {
         <div className="mb-8">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary-100 text-primary-800 text-xs font-semibold uppercase tracking-wider mb-3">
             <Database className="w-3.5 h-3.5" />
-            <span>Public Dataset Validation</span>
+            <span>Nested-LOBO Public Dataset Validation</span>
           </div>
           <h1 className="text-3xl font-semibold text-primary-900 mb-2">
             Empirical Validation on Public Battery Aging Data
           </h1>
           <p className="text-primary-600 max-w-3xl text-sm">
-            Leakage-free evaluation of SoH estimation, RUL prediction, and safety-gated decision agreement using held-out battery cells.
+            Leakage-free Nested Leave-One-Battery-Out (LOBO) evaluation of SoH estimation, heteroscedastic uncertainty calibration, and asymmetric expected-cost routing across {results.dataset?.total_discharge_cycles} cycles ({results.dataset?.batteries?.length} NASA PCoE cells).
           </p>
         </div>
 
@@ -105,13 +61,10 @@ export default function ValidationPage() {
             <h2 className="text-xl font-semibold text-primary-900 mb-2">
               Validation pending — run <code className="bg-primary-100 px-2 py-0.5 rounded text-sm">python validation/run.py</code>
             </h2>
-            <p className="text-sm text-primary-600 max-w-xl mx-auto">
-              The Python validation pipeline in <code className="bg-primary-100 px-1.5 py-0.5 rounded">validation/run.py</code> writes real held-out metrics to <code className="bg-primary-100 px-1.5 py-0.5 rounded">validation/results.json</code>.
-            </p>
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Dataset & Split Summary */}
+            {/* Provenance */}
             <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1">Dataset</p>
@@ -119,44 +72,45 @@ export default function ValidationPage() {
                 <p className="text-xs text-primary-500 mt-1">{results.dataset?.citation}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1">Split Method</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1">Split Protocol</p>
                 <p className="text-sm font-medium text-primary-900">{results.split_method}</p>
                 <p className="text-xs text-primary-500 mt-1">
-                  Cells: {results.dataset?.batteries.join(', ')} ({results.dataset?.total_discharge_cycles} discharge cycles)
+                  Cells: {results.dataset?.batteries.join(', ')} ({results.dataset?.total_discharge_cycles} cycles)
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1">Estimator</p>
-                <p className="text-sm font-medium text-primary-900">{results.estimator}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1">Run Provenance</p>
+                <p className="text-xs text-primary-700">Commit: <code>{results.git_commit}</code> • Seed: <code>{results.seed}</code></p>
+                <p className="text-xs text-primary-500 mt-1">{results.estimator}</p>
               </div>
             </div>
 
             {/* Top Metrics */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="bg-white rounded-2xl p-5 shadow-soft border border-primary-100">
-                <p className="text-xs text-primary-500 mb-1">SoH MAE (Held-Out)</p>
-                <p className="text-2xl font-semibold text-primary-900">{results.metrics!.soh_mae_pts} pts</p>
-                <p className="text-[11px] text-primary-400 mt-1">RMSE: {results.metrics!.soh_rmse_pts} pts</p>
+                <p className="text-xs text-primary-500 mb-1">Smoothed SoH MAE</p>
+                <p className="text-2xl font-semibold text-primary-900">{results.metrics.soh_mae_pts} pts</p>
+                <p className="text-[11px] text-primary-400 mt-1">RMSE: {results.metrics.soh_rmse_pts} pts (raw MAE: {results.metrics.raw_soh_mae_pts})</p>
               </div>
 
               <div className="bg-white rounded-2xl p-5 shadow-soft border border-primary-100">
-                <p className="text-xs text-primary-500 mb-1">RUL MAE (80% / 70% / 60%)</p>
-                <p className="text-lg font-semibold text-primary-900">
-                  {results.metrics!.rul_80_mae_cycles} / {results.metrics!.rul_70_mae_cycles} / {results.metrics!.rul_60_mae_cycles}
+                <p className="text-xs text-primary-500 mb-1">Calibration (80% / 90%)</p>
+                <p className="text-2xl font-semibold text-primary-900">
+                  {results.calibration?.cov80_pct}% / {results.calibration?.cov90_pct}%
                 </p>
-                <p className="text-[11px] text-primary-400 mt-1">cycles</p>
+                <p className="text-[11px] text-primary-400 mt-1">Empirical vs nominal</p>
               </div>
 
               <div className="bg-white rounded-2xl p-5 shadow-soft border border-primary-100">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs text-primary-500">Decision Agreement</p>
+                  <p className="text-xs text-primary-500">Decided Agreement</p>
                   <CheckCircle className="w-4 h-4 text-emerald-600" />
                 </div>
                 <p className="text-2xl font-semibold text-emerald-700">
-                  {results.decision_agreement!.overall_agreement_pct}%
+                  {results.decision_agreement.decided_agreement_pct}%
                 </p>
                 <p className="text-[11px] text-primary-400 mt-1">
-                  {results.decision_agreement!.decided_agreement_pct}% when not TEST_REQUIRED
+                  Overall exact: {results.decision_agreement.overall_agreement_pct}%
                 </p>
               </div>
 
@@ -166,132 +120,254 @@ export default function ValidationPage() {
                   <FileCheck className="w-4 h-4 text-amber-600" />
                 </div>
                 <p className="text-2xl font-semibold text-amber-700">
-                  {results.decision_agreement!.test_required_pct}%
+                  {results.decision_agreement.test_required_pct}%
                 </p>
                 <p className="text-[11px] text-primary-400 mt-1">
-                  Uncertainty: ±{results.decision_agreement!.uncertainty_used_pts} pts
+                  {results.decision_agreement.test_required_count} / {results.decision_agreement.n} cycles
                 </p>
               </div>
 
               <div className="bg-white rounded-2xl p-5 shadow-soft border border-primary-100">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs text-primary-500">Dangerous Error Rate</p>
+                  <p className="text-xs text-primary-500">Unsafe Error Rate</p>
                   <ShieldAlert className="w-4 h-4 text-rose-600" />
                 </div>
                 <p className="text-2xl font-semibold text-rose-700">
-                  {results.decision_agreement!.dangerous_error_pct}%
+                  {results.decision_agreement.unsafe_pct}%
                 </p>
                 <p className="text-[11px] text-primary-400 mt-1">
-                  {results.decision_agreement!.dangerous_error_count} unsafe reuse cases
+                  {results.decision_agreement.unsafe_count} / {results.decision_agreement.n} cycles (4 cells)
                 </p>
               </div>
             </div>
 
-            {/* Charts */}
+            {/* Before vs After Table */}
+            <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
+              <h2 className="text-lg font-semibold text-primary-900 mb-1">
+                Before vs. After (v1 Constant-Sigma Symmetric vs. v2 Nested-LOBO Asymmetric)
+              </h2>
+              <p className="text-xs text-primary-500 mb-4">
+                Honest comparison including metrics that traded off or worsened (wasteful rate &amp; decided agreement).
+              </p>
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-primary-100 text-xs text-primary-500 uppercase">
+                    <th className="py-2 pr-4">Metric</th>
+                    <th className="py-2 pr-4">v1 Baseline</th>
+                    <th className="py-2 pr-4">v2 Nested-LOBO</th>
+                    <th className="py-2">Change</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-primary-100">
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">SoH MAE / RMSE (pts)</td>
+                    <td className="py-2 pr-4">{v1.metrics.soh_mae_pts} / {v1.metrics.soh_rmse_pts}</td>
+                    <td className="py-2 pr-4 font-semibold">{results.metrics.soh_mae_pts} / {results.metrics.soh_rmse_pts}</td>
+                    <td className="py-2 text-emerald-700">Improved (-0.46 MAE)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">Unsafe Errors (all levels)</td>
+                    <td className="py-2 pr-4">2.04% (13 / 636)</td>
+                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.unsafe_pct}% ({results.decision_agreement.unsafe_count} / 636)</td>
+                    <td className="py-2 text-emerald-700">Improved (-54% unsafe cases)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">TEST_REQUIRED Deferral Rate</td>
+                    <td className="py-2 pr-4">{v1.decision_agreement.test_required_pct}% (293 / 636)</td>
+                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.test_required_pct}% ({results.decision_agreement.test_required_count} / 636)</td>
+                    <td className="py-2 text-emerald-700">Improved (-17.61 pts)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">Overall Exact Agreement</td>
+                    <td className="py-2 pr-4">{v1.decision_agreement.overall_agreement_pct}%</td>
+                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.overall_agreement_pct}%</td>
+                    <td className="py-2 text-emerald-700">Improved (+14.31 pts)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">Wasteful Rate (under-routing)</td>
+                    <td className="py-2 pr-4">1.73% (11 / 636)</td>
+                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.wasteful_pct}% ({results.decision_agreement.wasteful_count} / 636)</td>
+                    <td className="py-2 text-amber-700">Worsened (+4.40 pts, conservative trade-off)</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">Decided Agreement</td>
+                    <td className="py-2 pr-4">{v1.decision_agreement.decided_agreement_pct}%</td>
+                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.decided_agreement_pct}%</td>
+                    <td className="py-2 text-amber-700">Worsened (-2.89 pts)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Trade-off Curve & Calibration Plot */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100">
                 <h2 className="text-lg font-semibold text-primary-900 mb-1">
-                  Predicted vs. Actual SoH (Held-Out Cells)
+                  Risk–Deferral Trade-Off Curve (C_UNSAFE Ratio)
                 </h2>
                 <p className="text-xs text-primary-500 mb-4">
-                  Each point is a discharge cycle from a battery excluded from training.
+                  Across fixed C_UNSAFE ratios (3, 10, 30, 100) with C_WASTE=1, C_TEST=0.5.
+                </p>
+                <div className="h-72 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={results.tradeoff_curve || []} margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="c_unsafe" tick={{ fontSize: 11 }} label={{ value: 'C_UNSAFE', position: 'insideBottom', offset: -10, fontSize: 11 }} />
+                      <YAxis unit="%" tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Legend />
+                      <Line type="monotone" dataKey="unsafe_pct" name="Unsafe Rate (%)" stroke="#dc2626" strokeWidth={2.5} />
+                      <Line type="monotone" dataKey="test_required_pct" name="TEST_REQUIRED (%)" stroke="#d97706" strokeWidth={2.5} />
+                      <Line type="monotone" dataKey="wasteful_pct" name="Wasteful Rate (%)" stroke="#0f766e" strokeWidth={2} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100">
+                <h2 className="text-lg font-semibold text-primary-900 mb-1">
+                  Heteroscedastic Interval Calibration
+                </h2>
+                <p className="text-xs text-primary-500 mb-4">
+                  Empirical coverage vs. nominal confidence level on held-out batteries.
                 </p>
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <ScatterChart margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis
-                        type="number"
-                        dataKey="actual_soh"
-                        name="Actual SoH"
-                        unit="%"
-                        domain={[40, 105]}
-                        tick={{ fontSize: 11 }}
-                      />
-                      <YAxis
-                        type="number"
-                        dataKey="predicted_soh"
-                        name="Predicted SoH"
-                        unit="%"
-                        domain={[40, 105]}
-                        tick={{ fontSize: 11 }}
-                      />
-                      <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                      <ReferenceLine
-                        segment={[
-                          { x: 45, y: 45 },
-                          { x: 100, y: 100 },
-                        ]}
-                        stroke="#111827"
-                        strokeDasharray="4 4"
-                      />
-                      <Scatter
-                        name="Held-out Cycles"
-                        data={results.plot_points || []}
-                        fill="#0f766e"
-                      />
-                    </ScatterChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100">
-                <h2 className="text-lg font-semibold text-primary-900 mb-1">
-                  SoH Error by Held-Out Battery (MAE &amp; RMSE)
-                </h2>
-                <p className="text-xs text-primary-500 mb-4">
-                  Leave-One-Battery-Out error in percentage points.
-                </p>
-                <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={results.per_battery || []} margin={{ top: 10, right: 20, bottom: 20, left: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="battery_id" tick={{ fontSize: 12 }} />
-                      <YAxis unit=" pts" tick={{ fontSize: 11 }} />
+                      <XAxis type="number" dataKey="nominal_pct" name="Nominal" unit="%" domain={[40, 100]} tick={{ fontSize: 11 }} />
+                      <YAxis type="number" dataKey="empirical_pct" name="Empirical" unit="%" domain={[40, 100]} tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Legend />
-                      <Bar dataKey="soh_mae_pts" name="SoH MAE (pts)" fill="#111827" radius={[6, 6, 0, 0]} />
-                      <Bar dataKey="soh_rmse_pts" name="SoH RMSE (pts)" fill="#0f766e" radius={[6, 6, 0, 0]} />
-                    </BarChart>
+                      <ReferenceLine segment={[{ x: 45, y: 45 }, { x: 100, y: 100 }]} stroke="#111827" strokeDasharray="4 4" />
+                      <Scatter name="Calibration" data={results.calibration?.curve || []} fill="#0f766e" />
+                    </ScatterChart>
                   </ResponsiveContainer>
                 </div>
               </div>
             </div>
 
-            {/* Per-battery table */}
+            {/* Estimator Comparison & Threshold Sensitivity */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
+                <h2 className="text-lg font-semibold text-primary-900 mb-3">Estimator Comparison (Outer LOBO)</h2>
+                <table className="w-full text-xs text-left">
+                  <thead>
+                    <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                      <th className="py-2 pr-3">Estimator</th>
+                      <th className="py-2 pr-3">MAE</th>
+                      <th className="py-2 pr-3">RMSE</th>
+                      <th className="py-2">B0006 MAE</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-primary-100">
+                    {(results.estimator_comparison || []).map((e: any) => (
+                      <tr key={e.estimator}>
+                        <td className="py-2 pr-3 font-semibold">{e.estimator}</td>
+                        <td className="py-2 pr-3">{e.soh_mae_pts} pts</td>
+                        <td className="py-2 pr-3">{e.soh_rmse_pts} pts</td>
+                        <td className="py-2">{e.per_battery_mae?.B0006} pts</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
+                <h2 className="text-lg font-semibold text-primary-900 mb-1">Threshold Shift Sensitivity (-5 / +5 SoH pts)</h2>
+                <p className="text-[11px] text-primary-500 mb-3">
+                  Note: ground-truth labels use the same policy thresholds, so this tests estimation quality for the policy, not the policy itself.
+                </p>
+                <table className="w-full text-xs text-left">
+                  <thead>
+                    <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                      <th className="py-2 pr-3">Thresholds</th>
+                      <th className="py-2 pr-3">Unsafe</th>
+                      <th className="py-2 pr-3">TEST_REQ</th>
+                      <th className="py-2 pr-3">Wasteful</th>
+                      <th className="py-2">Decided Agree</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-primary-100">
+                    {(results.threshold_sensitivity || []).map((t: any) => (
+                      <tr key={t.thresholds}>
+                        <td className="py-2 pr-3 font-semibold">{t.thresholds}</td>
+                        <td className="py-2 pr-3">{t.unsafe_pct}% ({t.unsafe_count})</td>
+                        <td className="py-2 pr-3">{t.test_required_pct}%</td>
+                        <td className="py-2 pr-3">{t.wasteful_pct}%</td>
+                        <td className="py-2">{t.decided_agreement_pct}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Per-Battery Table */}
             <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
-              <h2 className="text-lg font-semibold text-primary-900 mb-4">Per-Battery Breakdown</h2>
-              <table className="w-full text-sm text-left">
+              <h2 className="text-lg font-semibold text-primary-900 mb-1">
+                Per-Battery Breakdown (4 Cells — Small-Sample Spread)
+              </h2>
+              <p className="text-xs text-primary-500 mb-4">
+                With only 4 batteries, per-battery variance is the real error bar.
+              </p>
+              <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-primary-100 text-xs text-primary-500 uppercase">
-                    <th className="py-2 pr-4">Battery ID</th>
-                    <th className="py-2 pr-4">Cycles</th>
-                    <th className="py-2 pr-4">SoH Range</th>
-                    <th className="py-2 pr-4">SoH MAE</th>
-                    <th className="py-2 pr-4">SoH RMSE</th>
-                    <th className="py-2 pr-4">RUL 80% MAE</th>
-                    <th className="py-2 pr-4">RUL 70% MAE</th>
-                    <th className="py-2">RUL 60% MAE</th>
+                  <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                    <th className="py-2 pr-3">Battery</th>
+                    <th className="py-2 pr-3">Cycles</th>
+                    <th className="py-2 pr-3">SoH Range</th>
+                    <th className="py-2 pr-3">Tuned W / C</th>
+                    <th className="py-2 pr-3">Raw -&gt; Sm MAE</th>
+                    <th className="py-2 pr-3">Mean σ</th>
+                    <th className="py-2 pr-3">Cov 80% / 90%</th>
+                    <th className="py-2 pr-3">Unsafe</th>
+                    <th className="py-2">TEST_REQ</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary-100">
-                  {(results.per_battery || []).map((b) => (
+                  {(results.per_battery || []).map((b: any) => (
                     <tr key={b.battery_id}>
-                      <td className="py-2.5 pr-4 font-semibold text-primary-900">{b.battery_id}</td>
-                      <td className="py-2.5 pr-4 text-primary-700">{b.cycles}</td>
-                      <td className="py-2.5 pr-4 text-primary-700">{b.soh_min}%–{b.soh_max}%</td>
-                      <td className="py-2.5 pr-4 text-primary-900">{b.soh_mae_pts} pts</td>
-                      <td className="py-2.5 pr-4 text-primary-900">{b.soh_rmse_pts} pts</td>
-                      <td className="py-2.5 pr-4 text-primary-700">{b.rul_80_mae_cycles} cyc</td>
-                      <td className="py-2.5 pr-4 text-primary-700">{b.rul_70_mae_cycles} cyc</td>
-                      <td className="py-2.5 text-primary-700">{b.rul_60_mae_cycles} cyc</td>
+                      <td className="py-2.5 pr-3 font-semibold text-primary-900">{b.battery_id}</td>
+                      <td className="py-2.5 pr-3">{b.cycles}</td>
+                      <td className="py-2.5 pr-3">{b.soh_min}%–{b.soh_max}%</td>
+                      <td className="py-2.5 pr-3">W={b.tuned_window}, C={b.tuned_c_unsafe}</td>
+                      <td className="py-2.5 pr-3">{b.raw_soh_mae_pts} &rarr; <strong>{b.soh_mae_pts}</strong> pts</td>
+                      <td className="py-2.5 pr-3">±{b.mean_sigma_pts}</td>
+                      <td className="py-2.5 pr-3">{b.cov80_pct}% / {b.cov90_pct}%</td>
+                      <td className="py-2.5 pr-3">{b.unsafe_pct}% ({b.unsafe_count})</td>
+                      <td className="py-2.5">{b.test_required_pct}%</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            {/* Limitations Box */}
+            {/* Confusion Matrix */}
+            <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
+              <h2 className="text-lg font-semibold text-primary-900 mb-3">Overall Confusion Matrix (v2 Nested-LOBO, n={results.decision_agreement.n})</h2>
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                    <th className="py-2 pr-4">True \ Predicted</th>
+                    {cmCols.map((c) => (
+                      <th key={c} className="py-2 pr-4">{c}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-primary-100">
+                  {Object.keys(cmEntries).map((rowKey) => (
+                    <tr key={rowKey}>
+                      <td className="py-2 pr-4 font-semibold">{rowKey}</td>
+                      {cmCols.map((c) => (
+                        <td key={c} className="py-2 pr-4">{cmEntries[rowKey]?.[c] ?? 0}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Limitations */}
             <div className="bg-amber-50 border border-amber-200 rounded-3xl p-6">
               <div className="flex items-start space-x-3">
                 <AlertTriangle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
@@ -301,13 +377,13 @@ export default function ValidationPage() {
                   </h3>
                   <ul className="text-sm text-amber-900/90 space-y-1 list-disc list-inside">
                     <li>
-                      <strong>Lab cells, not Indian field packs:</strong> NASA PCoE cells are 18650 laboratory cells (~2 Ah) cycled under controlled room-temperature profiles, not multi-cell EV battery packs operating under Indian ambient temperatures and drive cycles.
+                      <strong>Non-zero unsafe rate:</strong> The nested-LOBO pipeline achieved {results.decision_agreement.unsafe_pct}% unsafe routing ({results.decision_agreement.unsafe_count} out of {results.decision_agreement.n} cycles across {results.dataset.batteries.length} batteries); zero unsafe errors are not guaranteed without physical testing.
                     </li>
                     <li>
-                      <strong>Thresholds pending expert review:</strong> The 80% / 70% / 60% SoH routing thresholds and 48 °C thermal safety cutoff are assumed values from published second-life guidance and require domain expert validation before field deployment.
+                      <strong>Lab cells, not Indian field packs:</strong> NASA PCoE cells are 18650 laboratory cells (~2 Ah) cycled under controlled room-temperature profiles, not multi-cell EV battery packs operating under Indian ambient temperatures.
                     </li>
                     <li>
-                      <strong>Reproducibility:</strong> Full script and citation details are in <code className="bg-amber-100 px-1 rounded">validation/run.py</code> and <code className="bg-amber-100 px-1 rounded">validation/README.md</code>, or inspect <Link href="/about" className="underline font-medium">What&apos;s real vs simulated</Link>.
+                      <strong>Thresholds &amp; cost ratios pending expert review:</strong> The 60% / 80% SoH thresholds, 48 °C cutoff, and asymmetric cost ratios are assumed values pending domain expert review. See <Link href="/about" className="underline font-medium">What&apos;s real vs simulated</Link>.
                     </li>
                   </ul>
                 </div>
