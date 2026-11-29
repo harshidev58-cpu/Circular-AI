@@ -1,0 +1,1566 @@
+{
+  "status": "completed",
+  "dataset": {
+    "name": "NASA PCoE Li-ion Battery Aging Dataset",
+    "citation": "B. Saha and K. Goebel (2007), NASA Ames Prognostics Data Repository",
+    "batteries": [
+      "B0005",
+      "B0006",
+      "B0007",
+      "B0018"
+    ],
+    "total_discharge_cycles": 636
+  },
+  "split_method": "Leave-One-Battery-Out (LOBO) by Battery ID \u2014 zero cycle leakage",
+  "estimator": "Ridge Regression (alpha=10.0) with StandardScaler on non-capacity discharge features",
+  "metrics": {
+    "soh_mae_pts": 4.4,
+    "soh_rmse_pts": 4.6,
+    "rul_80_mae_cycles": 20.55,
+    "rul_80_rmse_cycles": 30.03,
+    "rul_70_mae_cycles": 30.68,
+    "rul_70_rmse_cycles": 38.35,
+    "rul_60_mae_cycles": 13.78,
+    "rul_60_rmse_cycles": 15.83
+  },
+  "decision_agreement": {
+    "uncertainty_used_pts": 4.6,
+    "overall_agreement_pct": 50.16,
+    "decided_agreement_pct": 93.0,
+    "test_required_pct": 46.07,
+    "dangerous_error_pct": 1.89,
+    "dangerous_error_count": 12
+  },
+  "per_battery": [
+    {
+      "battery_id": "B0005",
+      "cycles": 168,
+      "soh_min": 69.35,
+      "soh_max": 100.0,
+      "soh_mae_pts": 4.45,
+      "soh_rmse_pts": 4.58,
+      "rul_80_mae_cycles": 14.55,
+      "rul_70_mae_cycles": 27.19,
+      "rul_60_mae_cycles": 14.98
+    },
+    {
+      "battery_id": "B0006",
+      "cycles": 168,
+      "soh_min": 56.69,
+      "soh_max": 100.0,
+      "soh_mae_pts": 4.84,
+      "soh_rmse_pts": 4.95,
+      "rul_80_mae_cycles": 23.28,
+      "rul_70_mae_cycles": 32.33,
+      "rul_60_mae_cycles": 11.92
+    },
+    {
+      "battery_id": "B0007",
+      "cycles": 168,
+      "soh_min": 74.06,
+      "soh_max": 100.0,
+      "soh_mae_pts": 4.88,
+      "soh_rmse_pts": 5.12,
+      "rul_80_mae_cycles": 34.67,
+      "rul_70_mae_cycles": 51.02,
+      "rul_60_mae_cycles": 7.78
+    },
+    {
+      "battery_id": "B0018",
+      "cycles": 132,
+      "soh_min": 72.29,
+      "soh_max": 100.0,
+      "soh_mae_pts": 3.17,
+      "soh_rmse_pts": 3.3,
+      "rul_80_mae_cycles": 6.73,
+      "rul_70_mae_cycles": 7.15,
+      "rul_60_mae_cycles": 22.25
+    }
+  ],
+  "plot_points": [
+    {
+      "battery_id": "B0005",
+      "cycle": 1,
+      "actual_soh": 100.0,
+      "predicted_soh": 91.06,
+      "error_pts": -8.94
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 4,
+      "actual_soh": 98.86,
+      "predicted_soh": 91.86,
+      "error_pts": -7.0
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 7,
+      "actual_soh": 98.85,
+      "predicted_soh": 92.13,
+      "error_pts": -6.72
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 10,
+      "actual_soh": 98.28,
+      "predicted_soh": 92.65,
+      "error_pts": -5.63
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 13,
+      "actual_soh": 97.7,
+      "predicted_soh": 92.96,
+      "error_pts": -4.73
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 16,
+      "actual_soh": 97.07,
+      "predicted_soh": 92.97,
+      "error_pts": -4.1
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 19,
+      "actual_soh": 97.11,
+      "predicted_soh": 93.86,
+      "error_pts": -3.25
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 22,
+      "actual_soh": 98.91,
+      "predicted_soh": 92.22,
+      "error_pts": -6.69
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 25,
+      "actual_soh": 98.34,
+      "predicted_soh": 93.85,
+      "error_pts": -4.49
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 28,
+      "actual_soh": 97.71,
+      "predicted_soh": 93.81,
+      "error_pts": -3.9
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 31,
+      "actual_soh": 99.75,
+      "predicted_soh": 92.62,
+      "error_pts": -7.13
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 34,
+      "actual_soh": 97.46,
+      "predicted_soh": 92.4,
+      "error_pts": -5.06
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 37,
+      "actual_soh": 96.33,
+      "predicted_soh": 91.31,
+      "error_pts": -5.03
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 40,
+      "actual_soh": 95.5,
+      "predicted_soh": 91.25,
+      "error_pts": -4.25
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 43,
+      "actual_soh": 95.21,
+      "predicted_soh": 90.75,
+      "error_pts": -4.46
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 46,
+      "actual_soh": 93.83,
+      "predicted_soh": 90.11,
+      "error_pts": -3.72
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 49,
+      "actual_soh": 96.05,
+      "predicted_soh": 89.01,
+      "error_pts": -7.04
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 52,
+      "actual_soh": 94.1,
+      "predicted_soh": 89.46,
+      "error_pts": -4.64
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 55,
+      "actual_soh": 92.99,
+      "predicted_soh": 88.33,
+      "error_pts": -4.66
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 58,
+      "actual_soh": 91.89,
+      "predicted_soh": 87.55,
+      "error_pts": -4.34
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 61,
+      "actual_soh": 90.76,
+      "predicted_soh": 86.53,
+      "error_pts": -4.23
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 64,
+      "actual_soh": 89.62,
+      "predicted_soh": 85.14,
+      "error_pts": -4.47
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 67,
+      "actual_soh": 88.48,
+      "predicted_soh": 84.62,
+      "error_pts": -3.86
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 70,
+      "actual_soh": 87.68,
+      "predicted_soh": 83.85,
+      "error_pts": -3.83
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 73,
+      "actual_soh": 86.54,
+      "predicted_soh": 82.82,
+      "error_pts": -3.72
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 76,
+      "actual_soh": 85.42,
+      "predicted_soh": 81.91,
+      "error_pts": -3.51
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 79,
+      "actual_soh": 84.82,
+      "predicted_soh": 81.24,
+      "error_pts": -3.58
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 82,
+      "actual_soh": 84.0,
+      "predicted_soh": 80.36,
+      "error_pts": -3.65
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 85,
+      "actual_soh": 82.86,
+      "predicted_soh": 79.41,
+      "error_pts": -3.45
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 88,
+      "actual_soh": 82.02,
+      "predicted_soh": 78.42,
+      "error_pts": -3.6
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 91,
+      "actual_soh": 84.24,
+      "predicted_soh": 79.51,
+      "error_pts": -4.73
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 94,
+      "actual_soh": 82.25,
+      "predicted_soh": 78.23,
+      "error_pts": -4.02
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 97,
+      "actual_soh": 81.15,
+      "predicted_soh": 77.31,
+      "error_pts": -3.84
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 100,
+      "actual_soh": 80.04,
+      "predicted_soh": 76.36,
+      "error_pts": -3.68
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 103,
+      "actual_soh": 80.04,
+      "predicted_soh": 75.84,
+      "error_pts": -4.2
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 106,
+      "actual_soh": 79.17,
+      "predicted_soh": 75.01,
+      "error_pts": -4.16
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 109,
+      "actual_soh": 78.38,
+      "predicted_soh": 74.24,
+      "error_pts": -4.14
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 112,
+      "actual_soh": 77.21,
+      "predicted_soh": 73.56,
+      "error_pts": -3.65
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 115,
+      "actual_soh": 76.65,
+      "predicted_soh": 72.62,
+      "error_pts": -4.03
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 118,
+      "actual_soh": 76.09,
+      "predicted_soh": 72.14,
+      "error_pts": -3.95
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 121,
+      "actual_soh": 77.47,
+      "predicted_soh": 72.48,
+      "error_pts": -4.99
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 124,
+      "actual_soh": 75.48,
+      "predicted_soh": 71.64,
+      "error_pts": -3.84
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 127,
+      "actual_soh": 74.67,
+      "predicted_soh": 70.95,
+      "error_pts": -3.72
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 130,
+      "actual_soh": 73.82,
+      "predicted_soh": 70.35,
+      "error_pts": -3.48
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 133,
+      "actual_soh": 74.09,
+      "predicted_soh": 69.73,
+      "error_pts": -4.35
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 136,
+      "actual_soh": 73.51,
+      "predicted_soh": 69.4,
+      "error_pts": -4.12
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 139,
+      "actual_soh": 72.97,
+      "predicted_soh": 68.62,
+      "error_pts": -4.35
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 142,
+      "actual_soh": 72.12,
+      "predicted_soh": 68.44,
+      "error_pts": -3.68
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 145,
+      "actual_soh": 71.57,
+      "predicted_soh": 67.78,
+      "error_pts": -3.79
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 148,
+      "actual_soh": 71.02,
+      "predicted_soh": 67.35,
+      "error_pts": -3.67
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 151,
+      "actual_soh": 73.26,
+      "predicted_soh": 68.29,
+      "error_pts": -4.98
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 154,
+      "actual_soh": 71.3,
+      "predicted_soh": 67.15,
+      "error_pts": -4.15
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 157,
+      "actual_soh": 70.74,
+      "predicted_soh": 66.59,
+      "error_pts": -4.15
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 160,
+      "actual_soh": 70.21,
+      "predicted_soh": 66.06,
+      "error_pts": -4.15
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 163,
+      "actual_soh": 69.92,
+      "predicted_soh": 65.58,
+      "error_pts": -4.34
+    },
+    {
+      "battery_id": "B0005",
+      "cycle": 166,
+      "actual_soh": 69.35,
+      "predicted_soh": 65.05,
+      "error_pts": -4.3
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 1,
+      "actual_soh": 100.0,
+      "predicted_soh": 104.11,
+      "error_pts": 4.11
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 4,
+      "actual_soh": 98.92,
+      "predicted_soh": 103.49,
+      "error_pts": 4.57
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 7,
+      "actual_soh": 98.91,
+      "predicted_soh": 103.89,
+      "error_pts": 4.99
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 10,
+      "actual_soh": 96.16,
+      "predicted_soh": 101.18,
+      "error_pts": 5.02
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 13,
+      "actual_soh": 94.49,
+      "predicted_soh": 100.01,
+      "error_pts": 5.52
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 16,
+      "actual_soh": 92.82,
+      "predicted_soh": 98.36,
+      "error_pts": 5.54
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 19,
+      "actual_soh": 91.76,
+      "predicted_soh": 97.84,
+      "error_pts": 6.08
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 22,
+      "actual_soh": 95.6,
+      "predicted_soh": 100.7,
+      "error_pts": 5.1
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 25,
+      "actual_soh": 93.42,
+      "predicted_soh": 99.1,
+      "error_pts": 5.68
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 28,
+      "actual_soh": 91.19,
+      "predicted_soh": 97.59,
+      "error_pts": 6.4
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 31,
+      "actual_soh": 94.57,
+      "predicted_soh": 99.16,
+      "error_pts": 4.6
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 34,
+      "actual_soh": 90.37,
+      "predicted_soh": 95.96,
+      "error_pts": 5.59
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 37,
+      "actual_soh": 88.3,
+      "predicted_soh": 93.96,
+      "error_pts": 5.67
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 40,
+      "actual_soh": 86.5,
+      "predicted_soh": 92.02,
+      "error_pts": 5.53
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 43,
+      "actual_soh": 86.21,
+      "predicted_soh": 91.54,
+      "error_pts": 5.32
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 46,
+      "actual_soh": 84.18,
+      "predicted_soh": 89.85,
+      "error_pts": 5.68
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 49,
+      "actual_soh": 88.84,
+      "predicted_soh": 93.26,
+      "error_pts": 4.42
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 52,
+      "actual_soh": 84.96,
+      "predicted_soh": 90.08,
+      "error_pts": 5.12
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 55,
+      "actual_soh": 82.64,
+      "predicted_soh": 87.81,
+      "error_pts": 5.16
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 58,
+      "actual_soh": 81.12,
+      "predicted_soh": 85.87,
+      "error_pts": 4.75
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 61,
+      "actual_soh": 79.05,
+      "predicted_soh": 84.19,
+      "error_pts": 5.15
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 64,
+      "actual_soh": 78.0,
+      "predicted_soh": 82.25,
+      "error_pts": 4.24
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 67,
+      "actual_soh": 76.71,
+      "predicted_soh": 81.54,
+      "error_pts": 4.83
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 70,
+      "actual_soh": 74.94,
+      "predicted_soh": 79.99,
+      "error_pts": 5.05
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 73,
+      "actual_soh": 74.41,
+      "predicted_soh": 79.64,
+      "error_pts": 5.23
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 76,
+      "actual_soh": 73.38,
+      "predicted_soh": 78.46,
+      "error_pts": 5.08
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 79,
+      "actual_soh": 73.9,
+      "predicted_soh": 77.98,
+      "error_pts": 4.09
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 82,
+      "actual_soh": 72.64,
+      "predicted_soh": 77.06,
+      "error_pts": 4.42
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 85,
+      "actual_soh": 71.32,
+      "predicted_soh": 75.44,
+      "error_pts": 4.12
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 88,
+      "actual_soh": 71.09,
+      "predicted_soh": 75.28,
+      "error_pts": 4.2
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 91,
+      "actual_soh": 75.98,
+      "predicted_soh": 79.06,
+      "error_pts": 3.08
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 94,
+      "actual_soh": 72.87,
+      "predicted_soh": 76.47,
+      "error_pts": 3.6
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 97,
+      "actual_soh": 71.33,
+      "predicted_soh": 75.06,
+      "error_pts": 3.73
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 100,
+      "actual_soh": 70.32,
+      "predicted_soh": 74.14,
+      "error_pts": 3.83
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 103,
+      "actual_soh": 69.8,
+      "predicted_soh": 73.41,
+      "error_pts": 3.61
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 106,
+      "actual_soh": 69.52,
+      "predicted_soh": 72.97,
+      "error_pts": 3.44
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 109,
+      "actual_soh": 68.55,
+      "predicted_soh": 72.54,
+      "error_pts": 3.99
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 112,
+      "actual_soh": 67.99,
+      "predicted_soh": 71.6,
+      "error_pts": 3.61
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 115,
+      "actual_soh": 67.5,
+      "predicted_soh": 71.11,
+      "error_pts": 3.61
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 118,
+      "actual_soh": 66.73,
+      "predicted_soh": 70.71,
+      "error_pts": 3.99
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 121,
+      "actual_soh": 69.04,
+      "predicted_soh": 72.09,
+      "error_pts": 3.05
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 124,
+      "actual_soh": 66.69,
+      "predicted_soh": 70.17,
+      "error_pts": 3.48
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 127,
+      "actual_soh": 65.69,
+      "predicted_soh": 69.5,
+      "error_pts": 3.81
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 130,
+      "actual_soh": 64.93,
+      "predicted_soh": 68.78,
+      "error_pts": 3.85
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 133,
+      "actual_soh": 64.9,
+      "predicted_soh": 68.85,
+      "error_pts": 3.96
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 136,
+      "actual_soh": 64.37,
+      "predicted_soh": 69.03,
+      "error_pts": 4.66
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 139,
+      "actual_soh": 63.88,
+      "predicted_soh": 68.61,
+      "error_pts": 4.73
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 142,
+      "actual_soh": 62.85,
+      "predicted_soh": 68.06,
+      "error_pts": 5.21
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 145,
+      "actual_soh": 62.09,
+      "predicted_soh": 67.5,
+      "error_pts": 5.41
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 148,
+      "actual_soh": 61.57,
+      "predicted_soh": 66.99,
+      "error_pts": 5.42
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 151,
+      "actual_soh": 63.37,
+      "predicted_soh": 68.19,
+      "error_pts": 4.82
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 154,
+      "actual_soh": 60.54,
+      "predicted_soh": 66.61,
+      "error_pts": 6.07
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 157,
+      "actual_soh": 59.5,
+      "predicted_soh": 65.81,
+      "error_pts": 6.31
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 160,
+      "actual_soh": 58.5,
+      "predicted_soh": 65.46,
+      "error_pts": 6.96
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 163,
+      "actual_soh": 57.71,
+      "predicted_soh": 64.94,
+      "error_pts": 7.23
+    },
+    {
+      "battery_id": "B0006",
+      "cycle": 166,
+      "actual_soh": 56.93,
+      "predicted_soh": 64.41,
+      "error_pts": 7.47
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 1,
+      "actual_soh": 100.0,
+      "predicted_soh": 92.55,
+      "error_pts": -7.45
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 4,
+      "actual_soh": 99.46,
+      "predicted_soh": 92.32,
+      "error_pts": -7.13
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 7,
+      "actual_soh": 99.41,
+      "predicted_soh": 93.93,
+      "error_pts": -5.48
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 10,
+      "actual_soh": 98.89,
+      "predicted_soh": 93.09,
+      "error_pts": -5.8
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 13,
+      "actual_soh": 98.31,
+      "predicted_soh": 94.08,
+      "error_pts": -4.23
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 16,
+      "actual_soh": 98.29,
+      "predicted_soh": 94.91,
+      "error_pts": -3.39
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 19,
+      "actual_soh": 97.74,
+      "predicted_soh": 92.31,
+      "error_pts": -5.44
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 22,
+      "actual_soh": 99.47,
+      "predicted_soh": 94.87,
+      "error_pts": -4.6
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 25,
+      "actual_soh": 98.92,
+      "predicted_soh": 92.71,
+      "error_pts": -6.21
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 28,
+      "actual_soh": 98.31,
+      "predicted_soh": 91.4,
+      "error_pts": -6.91
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 31,
+      "actual_soh": 99.6,
+      "predicted_soh": 95.39,
+      "error_pts": -4.21
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 34,
+      "actual_soh": 97.67,
+      "predicted_soh": 91.17,
+      "error_pts": -6.5
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 37,
+      "actual_soh": 96.86,
+      "predicted_soh": 89.76,
+      "error_pts": -7.1
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 40,
+      "actual_soh": 95.79,
+      "predicted_soh": 91.07,
+      "error_pts": -4.71
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 43,
+      "actual_soh": 95.88,
+      "predicted_soh": 89.85,
+      "error_pts": -6.03
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 46,
+      "actual_soh": 94.44,
+      "predicted_soh": 90.02,
+      "error_pts": -4.42
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 49,
+      "actual_soh": 96.02,
+      "predicted_soh": 89.94,
+      "error_pts": -6.07
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 52,
+      "actual_soh": 94.15,
+      "predicted_soh": 91.11,
+      "error_pts": -3.04
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 55,
+      "actual_soh": 93.07,
+      "predicted_soh": 90.31,
+      "error_pts": -2.76
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 58,
+      "actual_soh": 92.28,
+      "predicted_soh": 88.51,
+      "error_pts": -3.77
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 61,
+      "actual_soh": 91.16,
+      "predicted_soh": 88.68,
+      "error_pts": -2.48
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 64,
+      "actual_soh": 90.09,
+      "predicted_soh": 86.27,
+      "error_pts": -3.82
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 67,
+      "actual_soh": 89.24,
+      "predicted_soh": 87.11,
+      "error_pts": -2.14
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 70,
+      "actual_soh": 88.48,
+      "predicted_soh": 86.3,
+      "error_pts": -2.18
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 73,
+      "actual_soh": 87.65,
+      "predicted_soh": 85.22,
+      "error_pts": -2.42
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 76,
+      "actual_soh": 86.53,
+      "predicted_soh": 84.05,
+      "error_pts": -2.49
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 79,
+      "actual_soh": 86.28,
+      "predicted_soh": 84.12,
+      "error_pts": -2.16
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 82,
+      "actual_soh": 85.45,
+      "predicted_soh": 82.34,
+      "error_pts": -3.11
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 85,
+      "actual_soh": 84.64,
+      "predicted_soh": 81.74,
+      "error_pts": -2.9
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 88,
+      "actual_soh": 84.39,
+      "predicted_soh": 81.45,
+      "error_pts": -2.93
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 91,
+      "actual_soh": 85.98,
+      "predicted_soh": 81.96,
+      "error_pts": -4.02
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 94,
+      "actual_soh": 84.34,
+      "predicted_soh": 81.02,
+      "error_pts": -3.32
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 97,
+      "actual_soh": 83.55,
+      "predicted_soh": 80.1,
+      "error_pts": -3.45
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 100,
+      "actual_soh": 83.04,
+      "predicted_soh": 79.94,
+      "error_pts": -3.09
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 103,
+      "actual_soh": 82.76,
+      "predicted_soh": 78.41,
+      "error_pts": -4.35
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 106,
+      "actual_soh": 82.48,
+      "predicted_soh": 78.93,
+      "error_pts": -3.55
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 109,
+      "actual_soh": 81.7,
+      "predicted_soh": 77.05,
+      "error_pts": -4.65
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 112,
+      "actual_soh": 80.84,
+      "predicted_soh": 76.96,
+      "error_pts": -3.88
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 115,
+      "actual_soh": 80.59,
+      "predicted_soh": 75.34,
+      "error_pts": -5.24
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 118,
+      "actual_soh": 80.04,
+      "predicted_soh": 75.05,
+      "error_pts": -4.99
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 121,
+      "actual_soh": 81.39,
+      "predicted_soh": 76.85,
+      "error_pts": -4.54
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 124,
+      "actual_soh": 79.73,
+      "predicted_soh": 75.23,
+      "error_pts": -4.5
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 127,
+      "actual_soh": 78.94,
+      "predicted_soh": 74.86,
+      "error_pts": -4.08
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 130,
+      "actual_soh": 78.4,
+      "predicted_soh": 73.54,
+      "error_pts": -4.86
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 133,
+      "actual_soh": 78.36,
+      "predicted_soh": 73.32,
+      "error_pts": -5.04
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 136,
+      "actual_soh": 78.11,
+      "predicted_soh": 71.79,
+      "error_pts": -6.32
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 139,
+      "actual_soh": 77.58,
+      "predicted_soh": 71.82,
+      "error_pts": -5.76
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 142,
+      "actual_soh": 76.75,
+      "predicted_soh": 71.57,
+      "error_pts": -5.18
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 145,
+      "actual_soh": 76.51,
+      "predicted_soh": 69.78,
+      "error_pts": -6.73
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 148,
+      "actual_soh": 75.98,
+      "predicted_soh": 69.71,
+      "error_pts": -6.27
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 151,
+      "actual_soh": 77.59,
+      "predicted_soh": 71.86,
+      "error_pts": -5.73
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 154,
+      "actual_soh": 76.24,
+      "predicted_soh": 70.59,
+      "error_pts": -5.65
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 157,
+      "actual_soh": 75.42,
+      "predicted_soh": 69.42,
+      "error_pts": -6.0
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 160,
+      "actual_soh": 74.9,
+      "predicted_soh": 69.15,
+      "error_pts": -5.74
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 163,
+      "actual_soh": 74.61,
+      "predicted_soh": 67.03,
+      "error_pts": -7.59
+    },
+    {
+      "battery_id": "B0007",
+      "cycle": 166,
+      "actual_soh": 74.06,
+      "predicted_soh": 67.84,
+      "error_pts": -6.21
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 1,
+      "actual_soh": 100.0,
+      "predicted_soh": 93.71,
+      "error_pts": -6.29
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 4,
+      "actual_soh": 98.69,
+      "predicted_soh": 93.83,
+      "error_pts": -4.86
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 7,
+      "actual_soh": 98.18,
+      "predicted_soh": 94.36,
+      "error_pts": -3.81
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 10,
+      "actual_soh": 98.28,
+      "predicted_soh": 94.36,
+      "error_pts": -3.92
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 13,
+      "actual_soh": 96.54,
+      "predicted_soh": 93.15,
+      "error_pts": -3.39
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 16,
+      "actual_soh": 95.48,
+      "predicted_soh": 92.75,
+      "error_pts": -2.74
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 19,
+      "actual_soh": 94.14,
+      "predicted_soh": 91.13,
+      "error_pts": -3.0
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 22,
+      "actual_soh": 92.11,
+      "predicted_soh": 89.54,
+      "error_pts": -2.57
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 25,
+      "actual_soh": 94.3,
+      "predicted_soh": 90.9,
+      "error_pts": -3.4
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 28,
+      "actual_soh": 92.28,
+      "predicted_soh": 90.02,
+      "error_pts": -2.27
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 31,
+      "actual_soh": 90.67,
+      "predicted_soh": 88.8,
+      "error_pts": -1.87
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 34,
+      "actual_soh": 89.34,
+      "predicted_soh": 87.46,
+      "error_pts": -1.88
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 37,
+      "actual_soh": 87.74,
+      "predicted_soh": 86.35,
+      "error_pts": -1.39
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 40,
+      "actual_soh": 90.35,
+      "predicted_soh": 87.29,
+      "error_pts": -3.07
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 43,
+      "actual_soh": 87.14,
+      "predicted_soh": 84.92,
+      "error_pts": -2.22
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 46,
+      "actual_soh": 93.08,
+      "predicted_soh": 87.85,
+      "error_pts": -5.23
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 49,
+      "actual_soh": 90.45,
+      "predicted_soh": 86.81,
+      "error_pts": -3.64
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 52,
+      "actual_soh": 88.78,
+      "predicted_soh": 85.85,
+      "error_pts": -2.92
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 55,
+      "actual_soh": 86.56,
+      "predicted_soh": 84.17,
+      "error_pts": -2.4
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 58,
+      "actual_soh": 86.97,
+      "predicted_soh": 84.19,
+      "error_pts": -2.78
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 61,
+      "actual_soh": 85.18,
+      "predicted_soh": 82.81,
+      "error_pts": -2.37
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 64,
+      "actual_soh": 83.03,
+      "predicted_soh": 81.05,
+      "error_pts": -1.98
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 67,
+      "actual_soh": 82.06,
+      "predicted_soh": 80.04,
+      "error_pts": -2.02
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 70,
+      "actual_soh": 80.67,
+      "predicted_soh": 78.15,
+      "error_pts": -2.52
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 73,
+      "actual_soh": 80.93,
+      "predicted_soh": 78.08,
+      "error_pts": -2.85
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 76,
+      "actual_soh": 79.82,
+      "predicted_soh": 77.42,
+      "error_pts": -2.4
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 79,
+      "actual_soh": 78.6,
+      "predicted_soh": 76.04,
+      "error_pts": -2.56
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 82,
+      "actual_soh": 77.76,
+      "predicted_soh": 75.21,
+      "error_pts": -2.55
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 85,
+      "actual_soh": 76.81,
+      "predicted_soh": 74.47,
+      "error_pts": -2.35
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 88,
+      "actual_soh": 77.78,
+      "predicted_soh": 74.5,
+      "error_pts": -3.28
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 91,
+      "actual_soh": 78.41,
+      "predicted_soh": 74.95,
+      "error_pts": -3.46
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 94,
+      "actual_soh": 76.31,
+      "predicted_soh": 72.96,
+      "error_pts": -3.35
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 97,
+      "actual_soh": 75.3,
+      "predicted_soh": 71.84,
+      "error_pts": -3.46
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 100,
+      "actual_soh": 74.32,
+      "predicted_soh": 71.08,
+      "error_pts": -3.24
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 103,
+      "actual_soh": 74.03,
+      "predicted_soh": 70.57,
+      "error_pts": -3.46
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 106,
+      "actual_soh": 78.73,
+      "predicted_soh": 74.52,
+      "error_pts": -4.21
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 109,
+      "actual_soh": 77.0,
+      "predicted_soh": 73.24,
+      "error_pts": -3.76
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 112,
+      "actual_soh": 75.41,
+      "predicted_soh": 71.86,
+      "error_pts": -3.55
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 115,
+      "actual_soh": 74.72,
+      "predicted_soh": 71.19,
+      "error_pts": -3.53
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 118,
+      "actual_soh": 73.57,
+      "predicted_soh": 69.22,
+      "error_pts": -4.35
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 121,
+      "actual_soh": 76.92,
+      "predicted_soh": 72.34,
+      "error_pts": -4.58
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 124,
+      "actual_soh": 74.84,
+      "predicted_soh": 70.57,
+      "error_pts": -4.27
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 127,
+      "actual_soh": 73.78,
+      "predicted_soh": 69.24,
+      "error_pts": -4.54
+    },
+    {
+      "battery_id": "B0018",
+      "cycle": 130,
+      "actual_soh": 72.88,
+      "predicted_soh": 68.56,
+      "error_pts": -4.32
+    }
+  ]
+}

@@ -11,6 +11,7 @@ const coreNavItems = [
   { href: '/passport', label: 'Passport' },
   { href: '/intelligence', label: 'Reasoning' },
   { href: '/analysis', label: 'Analysis' },
+  { href: '/validation', label: 'Validation' },
   { href: '/roadmap', label: 'Roadmap' },
   { href: '/about', label: 'About' },
 ]

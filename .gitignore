@@ -35,3 +35,9 @@ next-env.d.ts
 # Environment files
 .env
 .env.*
+
+# Python validation venv & downloaded datasets
+validation/.venv/
+validation/data/
+__pycache__/
+*.pyc
