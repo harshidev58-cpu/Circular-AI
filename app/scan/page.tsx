@@ -71,26 +71,59 @@ export default function ScanPage() {
         const html5QrCode = new Html5Qrcode('circular-qr-reader')
         scannerRef.current = html5QrCode
 
+        const scanConfig = {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+        }
+        const onSuccess = (decodedText: string) => {
+          if (mounted) {
+            handleSuccessfulScan(decodedText)
+          }
+        }
+        const onMiss = () => {
+          // Ignore standard frame miss errors
+        }
+
         try {
-          await html5QrCode.start(
-            { facingMode: 'environment' },
-            {
-              fps: 10,
-              qrbox: { width: 250, height: 250 },
-            },
-            (decodedText) => {
-              if (mounted) {
-                handleSuccessfulScan(decodedText)
-              }
-            },
-            () => {
-              // Ignore standard frame miss errors
+          let statusLabel = 'Point camera at CircularTag QR code'
+          try {
+            await html5QrCode.start(
+              { facingMode: 'environment' },
+              scanConfig,
+              onSuccess,
+              onMiss
+            )
+          } catch (envErr: any) {
+            const envMsg = (envErr?.message || String(envErr)).toLowerCase()
+            if (
+              envMsg.includes('permission') ||
+              envMsg.includes('denied') ||
+              envMsg.includes('notallowederror')
+            ) {
+              throw envErr
             }
-          )
+            // Fall back to front ('user') webcam or first available camera
+            try {
+              await html5QrCode.start(
+                { facingMode: 'user' },
+                scanConfig,
+                onSuccess,
+                onMiss
+              )
+              statusLabel = 'Point camera at CircularTag QR code (fallback camera active)'
+            } catch {
+              const cameras = await Html5Qrcode.getCameras()
+              if (!cameras || cameras.length === 0) {
+                throw envErr
+              }
+              await html5QrCode.start(cameras[0].id, scanConfig, onSuccess, onMiss)
+              statusLabel = 'Point camera at CircularTag QR code (fallback camera active)'
+            }
+          }
           if (mounted) {
             isScanningRef.current = true
             setIsInitializing(false)
-            setScanStatus('Point camera at CircularTag QR code')
+            setScanStatus(statusLabel)
           }
         } catch (cameraErr: any) {
           if (!mounted) return

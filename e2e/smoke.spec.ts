@@ -60,4 +60,43 @@ test.describe('Smoke tests across all routes', () => {
     await page.goto('/economics', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('Lifecycle Economics & Break-Even Sensitivity')).toBeVisible()
   })
+
+  test('scan page falls back to front/available webcam when environment camera fails', async ({ page }) => {
+    await page.addInitScript(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 320
+      canvas.height = 240
+      const fakeStream = canvas.captureStream(10)
+
+      const mediaDevices = {
+        enumerateDevices: async () => [
+          {
+            deviceId: 'front-cam-1',
+            kind: 'videoinput',
+            label: 'Mock Front Camera',
+            groupId: 'g1',
+            toJSON() {
+              return this
+            },
+          },
+        ],
+        getUserMedia: async (constraints: MediaStreamConstraints) => {
+          const video = constraints?.video as MediaTrackConstraints | undefined
+          if (video && typeof video === 'object' && video.facingMode === 'environment') {
+            throw new DOMException('Environment camera unavailable', 'OverconstrainedError')
+          }
+          return fakeStream
+        },
+      }
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: mediaDevices,
+      })
+    })
+
+    await page.goto('/scan', { waitUntil: 'domcontentloaded' })
+    await expect(
+      page.getByText('Point camera at CircularTag QR code (fallback camera active)')
+    ).toBeVisible({ timeout: 10000 })
+  })
 })
