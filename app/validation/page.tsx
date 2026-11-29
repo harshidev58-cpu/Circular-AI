@@ -26,9 +26,11 @@ import {
 import Navbar from '@/components/Navbar'
 import rawResults from '@/validation/results.json'
 import rawV1 from '@/validation/results_v1.json'
+import rawV3 from '@/validation/results_v3.json'
 
 const results = rawResults as Record<string, any>
 const v1 = rawV1 as Record<string, any>
+const v3 = rawV3 as Record<string, any>
 
 export default function ValidationPage() {
   const isCompleted =
@@ -144,56 +146,108 @@ export default function ValidationPage() {
             {/* Before vs After Table */}
             <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
               <h2 className="text-lg font-semibold text-primary-900 mb-1">
-                Before vs. After (v1 Constant-Sigma Symmetric vs. v2 Nested-LOBO Asymmetric)
+                Progression: v1 (4 cells) &rarr; v2 (4 cells) &rarr; v3 Multi-Regime Pooled (18 cells)
               </h2>
               <p className="text-xs text-primary-500 mb-4">
-                Honest comparison including metrics that traded off or worsened (wasteful rate &amp; decided agreement).
+                Honest comparison including metrics that worsened when pooling 4 °C, 24 °C, and 43 °C regimes without temperature conditioning.
               </p>
               <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="border-b border-primary-100 text-xs text-primary-500 uppercase">
                     <th className="py-2 pr-4">Metric</th>
-                    <th className="py-2 pr-4">v1 Baseline</th>
-                    <th className="py-2 pr-4">v2 Nested-LOBO</th>
-                    <th className="py-2">Change</th>
+                    <th className="py-2 pr-4">v1 (4 cells)</th>
+                    <th className="py-2 pr-4">v2 (4 cells)</th>
+                    <th className="py-2 pr-4">v3 Pooled (18 cells)</th>
+                    <th className="py-2">v3 Bootstrap 95% CI</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary-100">
                   <tr>
                     <td className="py-2 pr-4 font-medium">SoH MAE / RMSE (pts)</td>
                     <td className="py-2 pr-4">{v1.metrics.soh_mae_pts} / {v1.metrics.soh_rmse_pts}</td>
-                    <td className="py-2 pr-4 font-semibold">{results.metrics.soh_mae_pts} / {results.metrics.soh_rmse_pts}</td>
-                    <td className="py-2 text-emerald-700">Improved (-0.46 MAE)</td>
+                    <td className="py-2 pr-4">{results.metrics.soh_mae_pts} / {results.metrics.soh_rmse_pts}</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.metrics.soh_mae_pts} / {v3.pooled.metrics.soh_rmse_pts}</td>
+                    <td className="py-2 text-xs text-primary-600">[{v3.pooled.bootstrap_95ci.soh_mae_pts[0]}, {v3.pooled.bootstrap_95ci.soh_mae_pts[1]}] MAE</td>
                   </tr>
                   <tr>
-                    <td className="py-2 pr-4 font-medium">Unsafe Errors (all levels)</td>
+                    <td className="py-2 pr-4 font-medium">Unsafe Error Rate</td>
                     <td className="py-2 pr-4">2.04% (13 / 636)</td>
-                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.unsafe_pct}% ({results.decision_agreement.unsafe_count} / 636)</td>
-                    <td className="py-2 text-emerald-700">Improved (-54% unsafe cases)</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.unsafe_pct}% ({results.decision_agreement.unsafe_count} / 636)</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.unsafe_pct}% ({v3.pooled.decision_agreement.unsafe_count} / 1,448)</td>
+                    <td className="py-2 text-xs text-primary-600">[{v3.pooled.bootstrap_95ci.unsafe_pct[0]}%, {v3.pooled.bootstrap_95ci.unsafe_pct[1]}%]</td>
                   </tr>
                   <tr>
-                    <td className="py-2 pr-4 font-medium">TEST_REQUIRED Deferral Rate</td>
+                    <td className="py-2 pr-4 font-medium">TEST_REQUIRED Rate</td>
                     <td className="py-2 pr-4">{v1.decision_agreement.test_required_pct}% (293 / 636)</td>
-                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.test_required_pct}% ({results.decision_agreement.test_required_count} / 636)</td>
-                    <td className="py-2 text-emerald-700">Improved (-17.61 pts)</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.test_required_pct}% ({results.decision_agreement.test_required_count} / 636)</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.test_required_pct}% ({v3.pooled.decision_agreement.test_required_count} / 1,448)</td>
+                    <td className="py-2 text-xs text-primary-600">[{v3.pooled.bootstrap_95ci.test_required_pct[0]}%, {v3.pooled.bootstrap_95ci.test_required_pct[1]}%]</td>
                   </tr>
                   <tr>
-                    <td className="py-2 pr-4 font-medium">Overall Exact Agreement</td>
-                    <td className="py-2 pr-4">{v1.decision_agreement.overall_agreement_pct}%</td>
-                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.overall_agreement_pct}%</td>
-                    <td className="py-2 text-emerald-700">Improved (+14.31 pts)</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 font-medium">Wasteful Rate (under-routing)</td>
+                    <td className="py-2 pr-4 font-medium">Wasteful Rate</td>
                     <td className="py-2 pr-4">1.73% (11 / 636)</td>
-                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.wasteful_pct}% ({results.decision_agreement.wasteful_count} / 636)</td>
-                    <td className="py-2 text-amber-700">Worsened (+4.40 pts, conservative trade-off)</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.wasteful_pct}% ({results.decision_agreement.wasteful_count} / 636)</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.wasteful_pct}% ({v3.pooled.decision_agreement.wasteful_count} / 1,448)</td>
+                    <td className="py-2 text-xs text-primary-600">—</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium">Decided Agreement</td>
                     <td className="py-2 pr-4">{v1.decision_agreement.decided_agreement_pct}%</td>
-                    <td className="py-2 pr-4 font-semibold">{results.decision_agreement.decided_agreement_pct}%</td>
-                    <td className="py-2 text-amber-700">Worsened (-2.89 pts)</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.decided_agreement_pct}%</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.decided_agreement_pct}%</td>
+                    <td className="py-2 text-xs text-primary-600">—</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium">Calibration (80% / 90%)</td>
+                    <td className="py-2 pr-4">86.9% / 98.1% (const σ)</td>
+                    <td className="py-2 pr-4">{results.calibration.cov80_pct}% / {results.calibration.cov90_pct}%</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.calibration.cov80_pct}% / {v3.pooled.calibration.cov90_pct}%</td>
+                    <td className="py-2 text-xs text-primary-600">Heteroscedastic σ</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Per-Dataset Table (v3) */}
+            <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
+              <h2 className="text-lg font-semibold text-primary-900 mb-1">
+                v3 Per-Dataset / Operating Regime Results (18 Cells, 1,448 Cycles)
+              </h2>
+              <p className="text-xs text-primary-500 mb-4">
+                Each regime has a separate loader and Nested-LOBO run. Chemistry: LiCoO₂/NCA-class 18650 (LFP: pending — 0 cells in validation/data/). Band coverage across 18 cells: ≥80% ({v3.band_coverage_cells.ge_80}), 70–80% ({v3.band_coverage_cells['70_to_80']}), 60–70% ({v3.band_coverage_cells['60_to_70']}), &lt;60% ({v3.band_coverage_cells.lt_60}), Temp ≥48 °C ({v3.band_coverage_cells.safety_temp_ge_48}).
+              </p>
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                    <th className="py-2 pr-3">Dataset / Regime</th>
+                    <th className="py-2 pr-3">Cells / Cycles</th>
+                    <th className="py-2 pr-3">SoH MAE / RMSE</th>
+                    <th className="py-2 pr-3">Cov 80% / 90%</th>
+                    <th className="py-2 pr-3">Unsafe</th>
+                    <th className="py-2 pr-3">TEST_REQ</th>
+                    <th className="py-2">Decided Agree</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-primary-100">
+                  {Object.entries(v3.per_dataset || {}).map(([dsId, ds]: [string, any]) => (
+                    <tr key={dsId}>
+                      <td className="py-2 pr-3 font-semibold text-primary-900">{dsId}</td>
+                      <td className="py-2 pr-3">{ds.n_cells} / {ds.total_cycles}</td>
+                      <td className="py-2 pr-3">{ds.metrics.soh_mae_pts} / {ds.metrics.soh_rmse_pts} pts</td>
+                      <td className="py-2 pr-3">{ds.calibration.cov80_pct}% / {ds.calibration.cov90_pct}%</td>
+                      <td className="py-2 pr-3">{ds.decision_agreement.unsafe_pct}% ({ds.decision_agreement.unsafe_count})</td>
+                      <td className="py-2 pr-3">{ds.decision_agreement.test_required_pct}%</td>
+                      <td className="py-2">{ds.decision_agreement.decided_agreement_pct}%</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-primary-50 font-semibold">
+                    <td className="py-2 pr-3">POOLED (all 4 regimes)</td>
+                    <td className="py-2 pr-3">{v3.pooled.n_cells} / {v3.pooled.total_cycles}</td>
+                    <td className="py-2 pr-3">{v3.pooled.metrics.soh_mae_pts} / {v3.pooled.metrics.soh_rmse_pts} pts</td>
+                    <td className="py-2 pr-3">{v3.pooled.calibration.cov80_pct}% / {v3.pooled.calibration.cov90_pct}%</td>
+                    <td className="py-2 pr-3">{v3.pooled.decision_agreement.unsafe_pct}% ({v3.pooled.decision_agreement.unsafe_count})</td>
+                    <td className="py-2 pr-3">{v3.pooled.decision_agreement.test_required_pct}%</td>
+                    <td className="py-2">{v3.pooled.decision_agreement.decided_agreement_pct}%</td>
                   </tr>
                 </tbody>
               </table>

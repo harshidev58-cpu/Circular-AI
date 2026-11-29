@@ -32,11 +32,14 @@ Evaluated in `validation/run.py` on **4 NASA PCoE cells** (`B0005`, `B0006`, `B0
 
 - **SoH Estimation**: MAE = `3.94` pts, RMSE = `4.29` pts (causal rolling median improves over raw Ridge MAE `4.40` pts).
 - **Calibration**: Empirical coverage `78.5%` (nominal `80%`) and `88.7%` (nominal `90%`).
-- **Routing Performance**:
-  - **Unsafe rate**: `0.94%` (`6 / 636` cycles across `4` batteries — down from `2.04%` / `13` in v1). **Zero unsafe errors are not guaranteed.**
+- **Routing Performance (v2, 4-cell 24 °C baseline, `636` cycles)**:
+  - **Unsafe rate**: `0.94%` (`6 / 636` cycles — down from `2.04%` / `13` in v1). **Zero unsafe errors are not guaranteed.**
   - **`TEST_REQUIRED` deferral rate**: `28.46%` (`181 / 636` cycles — down from `46.07%` in v1).
   - **Wasteful under-routing rate**: `6.13%` (`39 / 636` cycles — up from `1.73%` in v1 due to conservative asymmetry).
   - **Decided agreement**: `90.11%` (overall exact agreement `64.47%`).
+- **Expanded Multi-Regime Run (`validation/results_v3.json`, `18` cells / `1,448` cycles across 4 °C, 24 °C, 43 °C)**:
+  - Per-regime MAE: `3.94` pts (`FY08Q4 24C`), `2.41` pts (`SquareWave 24C`), `1.68` pts (`43C`, `0%` unsafe via safety gate), `10.97` pts (`4C`).
+  - Pooled across all 18 cells: SoH MAE `10.74` pts (`95% CI [6.55, 16.97]`), `2.35%` unsafe (`34 / 1,448`), `79.28%` `TEST_REQUIRED` deferral (`95% CI [62.21%, 90.48%]`). LFP validation remains pending (`0` LFP cells on disk; see `validation/DATASETS.md`).
 
 ## Limitations
 
