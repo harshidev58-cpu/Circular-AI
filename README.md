@@ -37,9 +37,11 @@ Evaluated in `validation/run.py` on **4 NASA PCoE cells** (`B0005`, `B0006`, `B0
   - **`TEST_REQUIRED` deferral rate**: `28.46%` (`181 / 636` cycles — down from `46.07%` in v1).
   - **Wasteful under-routing rate**: `6.13%` (`39 / 636` cycles — up from `1.73%` in v1 due to conservative asymmetry).
   - **Decided agreement**: `90.11%` (overall exact agreement `64.47%`).
-- **Expanded Multi-Regime Run (`validation/results_v3.json`, `18` cells / `1,448` cycles across 4 °C, 24 °C, 43 °C)**:
-  - Per-regime MAE: `3.94` pts (`FY08Q4 24C`), `2.41` pts (`SquareWave 24C`), `1.68` pts (`43C`, `0%` unsafe via safety gate), `10.97` pts (`4C`).
-  - Pooled across all 18 cells: SoH MAE `10.74` pts (`95% CI [6.55, 16.97]`), `2.35%` unsafe (`34 / 1,448`), `79.28%` `TEST_REQUIRED` deferral (`95% CI [62.21%, 90.48%]`). LFP validation remains pending (`0` LFP cells on disk; see `validation/DATASETS.md`).
+- **Expanded Multi-Regime & Operating-Condition Runs (18 NASA PCoE `18650 LiCoO2/NCA-class` cells)**:
+  - `v3` Pooled (no operating-condition features, including 138 `<0.2 Ah` cutoff glitch cycles): SoH MAE `10.74` pts, `2.35%` unsafe (`34/1,448`), `79.28%` `TEST_REQUIRED`.
+  - `v4` Pooled (`validation/results_v4.json`, adding `ambient_temp_c` & `mean_current_a` and excluding the 138 `<0.2 Ah` glitch cycles): Ridge MAE **`3.84` pts** (RMSE `4.90`), **`0.23%` unsafe (`3/1,310`)**, `47.1%` `TEST_REQUIRED`, `81.5% / 91.3%` calibration, `3.05%` wasteful (up from `0.55%`).
+  - `v4` Leave-One-Condition-Out (unseen temperature/load regime): MAE `6.52` pts, `61.3% / 72.9%` calibration (under-covered), `0.53%` unsafe (`7/1,310`), `47.02%` `TEST_REQUIRED`.
+  - **Scope**: All 18 cells are NASA PCoE `LiCoO2/NCA-class` lab cells; **no multi-dataset or LFP validation is claimed** (`0` LFP cells on disk).
 
 ## Limitations
 

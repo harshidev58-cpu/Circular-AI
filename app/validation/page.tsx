@@ -27,10 +27,12 @@ import Navbar from '@/components/Navbar'
 import rawResults from '@/validation/results.json'
 import rawV1 from '@/validation/results_v1.json'
 import rawV3 from '@/validation/results_v3.json'
+import rawV4 from '@/validation/results_v4.json'
 
 const results = rawResults as Record<string, any>
 const v1 = rawV1 as Record<string, any>
 const v3 = rawV3 as Record<string, any>
+const v4 = rawV4 as Record<string, any>
 
 export default function ValidationPage() {
   const isCompleted =
@@ -251,6 +253,107 @@ export default function ValidationPage() {
                   </tr>
                 </tbody>
               </table>
+            </div>
+
+            {/* v4 Operating-Condition Features & Leave-One-Condition-Out */}
+            <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 space-y-6">
+              <div>
+                <h2 className="text-lg font-semibold text-primary-900 mb-1">
+                  v4: Adding Operating-Condition Features (v3 Pooled vs. v4 Pooled &amp; Leave-One-Condition-Out)
+                </h2>
+                <p className="text-xs text-primary-500">
+                  All 18 cells are NASA PCoE 18650 LiCoO₂/NCA-class lab cells (1,310 clean cycles after removing 138 immediate-cutoff &lt;0.2 Ah glitch cycles in B0042–B0044; see <code className="bg-primary-100 px-1 rounded">validation/DIAGNOSIS_V4.md</code>). No multi-dataset or LFP validation is claimed.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="overflow-x-auto">
+                  <h3 className="text-sm font-semibold text-primary-900 mb-2">v3 Pooled vs. v4 Pooled (18 cells)</h3>
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                        <th className="py-2 pr-3">Metric</th>
+                        <th className="py-2 pr-3">v3 Pooled</th>
+                        <th className="py-2 pr-3">v4 Ridge</th>
+                        <th className="py-2">v4 GBR</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-primary-100">
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">SoH MAE / RMSE</td>
+                        <td className="py-2 pr-3">{v3.pooled.metrics.soh_mae_pts} / {v3.pooled.metrics.soh_rmse_pts}</td>
+                        <td className="py-2 pr-3 font-semibold">{v4.pooled_nested_lobo.ridge.soh_mae_pts} / {v4.pooled_nested_lobo.ridge.soh_rmse_pts}</td>
+                        <td className="py-2">{v4.pooled_nested_lobo.gradient_boosting.soh_mae_pts} / {v4.pooled_nested_lobo.gradient_boosting.soh_rmse_pts}</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">Unsafe Rate</td>
+                        <td className="py-2 pr-3">{v3.pooled.decision_agreement.unsafe_pct}% ({v3.pooled.decision_agreement.unsafe_count})</td>
+                        <td className="py-2 pr-3 font-semibold text-emerald-700">{v4.pooled_nested_lobo.ridge.unsafe_pct}% ({v4.pooled_nested_lobo.ridge.unsafe_count})</td>
+                        <td className="py-2">{v4.pooled_nested_lobo.gradient_boosting.unsafe_pct}% ({v4.pooled_nested_lobo.gradient_boosting.unsafe_count})</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">TEST_REQUIRED</td>
+                        <td className="py-2 pr-3">{v3.pooled.decision_agreement.test_required_pct}%</td>
+                        <td className="py-2 pr-3 font-semibold">{v4.pooled_nested_lobo.ridge.test_required_pct}%</td>
+                        <td className="py-2">{v4.pooled_nested_lobo.gradient_boosting.test_required_pct}%</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">Wasteful Rate</td>
+                        <td className="py-2 pr-3">{v3.pooled.decision_agreement.wasteful_pct}% ({v3.pooled.decision_agreement.wasteful_count})</td>
+                        <td className="py-2 pr-3 text-amber-700 font-semibold">{v4.pooled_nested_lobo.ridge.wasteful_pct}% ({v4.pooled_nested_lobo.ridge.wasteful_count})</td>
+                        <td className="py-2">{v4.pooled_nested_lobo.gradient_boosting.wasteful_pct}% ({v4.pooled_nested_lobo.gradient_boosting.wasteful_count})</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">Cov 80% / 90%</td>
+                        <td className="py-2 pr-3">{v3.pooled.calibration.cov80_pct}% / {v3.pooled.calibration.cov90_pct}%</td>
+                        <td className="py-2 pr-3 font-semibold">{v4.pooled_nested_lobo.ridge.cov80_pct}% / {v4.pooled_nested_lobo.ridge.cov90_pct}%</td>
+                        <td className="py-2">{v4.pooled_nested_lobo.gradient_boosting.cov80_pct}% / {v4.pooled_nested_lobo.gradient_boosting.cov90_pct}%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <h3 className="text-sm font-semibold text-primary-900 mb-2">Leave-One-Condition-Out (Held-Out Regime)</h3>
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                        <th className="py-2 pr-3">Held-Out Condition</th>
+                        <th className="py-2 pr-3">MAE / RMSE</th>
+                        <th className="py-2 pr-3">Cov 80%</th>
+                        <th className="py-2 pr-3">Unsafe</th>
+                        <th className="py-2">TEST_REQ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-primary-100">
+                      {Object.entries(v4.leave_one_condition_out?.per_condition || {}).map(([cond, c]: [string, any]) => (
+                        <tr key={cond}>
+                          <td className="py-2 pr-3 font-semibold">{cond}</td>
+                          <td className="py-2 pr-3">{c.soh_mae_pts} / {c.soh_rmse_pts}</td>
+                          <td className="py-2 pr-3">{c.cov80_pct}%</td>
+                          <td className="py-2 pr-3">{c.unsafe_pct}% ({c.unsafe_count})</td>
+                          <td className="py-2">{c.test_required_pct}%</td>
+                        </tr>
+                      ))}
+                      <tr className="bg-primary-50 font-semibold">
+                        <td className="py-2 pr-3">LOCO Overall (1,310 cyc)</td>
+                        <td className="py-2 pr-3">{v4.leave_one_condition_out.overall.soh_mae_pts} / {v4.leave_one_condition_out.overall.soh_rmse_pts}</td>
+                        <td className="py-2 pr-3">{v4.leave_one_condition_out.overall.cov80_pct}%</td>
+                        <td className="py-2 pr-3">{v4.leave_one_condition_out.overall.unsafe_pct}% ({v4.leave_one_condition_out.overall.unsafe_count})</td>
+                        <td className="py-2">{v4.leave_one_condition_out.overall.test_required_pct}%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Plain-language "What This Means" box */}
+              <div className="bg-sky-50 border border-sky-200 rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-sky-900 mb-1.5">What This Means in Plain Language</h3>
+                <p className="text-xs text-sky-900/90 leading-relaxed">
+                  When the model knows the battery&apos;s operating temperature and discharge current (and excludes obvious sensor/cutoff glitches), a simple linear Ridge model estimates SoH within <strong>{v4.pooled_nested_lobo.ridge.soh_mae_pts} percentage points</strong> across all 18 cells, keeps unsafe routing down to <strong>{v4.pooled_nested_lobo.ridge.unsafe_pct}%</strong> ({v4.pooled_nested_lobo.ridge.unsafe_count} of 1,310 cycles), and calibrates uncertainty right on target ({v4.pooled_nested_lobo.ridge.cov80_pct}% for nominal 80%). However, when tested on a <em>brand-new temperature or load profile it has never seen</em> (Leave-One-Condition-Out), error rises to {v4.leave_one_condition_out.overall.soh_mae_pts} pts and uncertainty intervals under-cover ({v4.leave_one_condition_out.overall.cov80_pct}% vs. 80% nominal) — proving that field deployment in India will require calibration data from local operating conditions and chemistries (including LFP, which is not yet tested).
+                </p>
+              </div>
             </div>
 
             {/* Trade-off Curve & Calibration Plot */}
