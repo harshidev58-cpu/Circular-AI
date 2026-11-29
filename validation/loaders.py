@@ -18,6 +18,8 @@ COMMON_COLUMNS = [
     "cycle",
     "capacity",
     "soh",
+    "ambient_temp_c",
+    "mean_current_a",
     "discharge_duration_s",
     "mean_voltage",
     "min_voltage",
@@ -67,7 +69,9 @@ def _parse_nasa_mat(mat_path: Path, dataset_id: str, chemistry: str) -> pd.DataF
 
         v = np.asarray(data["Voltage_measured"], dtype=float).ravel()
         t = np.asarray(data["Temperature_measured"], dtype=float).ravel()
+        curr = np.asarray(data["Current_measured"], dtype=float).ravel()
         time_arr = np.asarray(data["Time"], dtype=float).ravel()
+        amb_t = float(c.get("ambient_temperature", np.mean(t)))
 
         discharge_idx += 1
         rows.append(
@@ -77,6 +81,8 @@ def _parse_nasa_mat(mat_path: Path, dataset_id: str, chemistry: str) -> pd.DataF
                 "cell_id": cell_id,
                 "cycle": discharge_idx,
                 "capacity": cap_val,
+                "ambient_temp_c": amb_t,
+                "mean_current_a": float(np.mean(np.abs(curr))),
                 "discharge_duration_s": float(time_arr[-1] - time_arr[0]),
                 "mean_voltage": float(np.mean(v)),
                 "min_voltage": float(np.min(v)),
