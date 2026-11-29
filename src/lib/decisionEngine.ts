@@ -1,13 +1,14 @@
 /**
- * CircularAI India - Uncertainty-Aware Battery Lifecycle Decision Engine
+ * CircularAI India - Safety-First, Asymmetric-Risk Battery Lifecycle Decision Engine
  *
- * Pure, deterministic, safety-first rules engine for battery lifecycle triage.
- * Routes a battery pack to one of:
- * - CONTINUE_EV: Remain in automotive service
- * - REPAIR: Service module/BMS faults to restore health
- * - SECOND_LIFE: Repurpose for stationary energy storage
- * - RECYCLE: Decommission for material recovery
- * - TEST_REQUIRED: Physical capacity test needed because SoH uncertainty straddles a threshold
+ * Pure, deterministic, explainable decision layer for battery lifecycle triage.
+ * Evaluation order:
+ * 1. Hard safety gate (NEVER overridable) -> RECYCLE
+ * 2. Asymmetric expected-cost minimisation over true SoH ~ Normal(estimate, sigma):
+ *    - Levels: 0 = RECYCLE (<60%), 1 = SECOND_LIFE/REPAIR (60–80%), 2 = CONTINUE_EV (>=80%)
+ *    - Unsafe error (k > j): C_UNSAFE * (k - j)
+ *    - Wasteful error (k < j): C_WASTE * (j - k)
+ *    - Deferral (TEST_REQUIRED): C_TEST
  */
 
 export type LifecycleDecision =
@@ -22,32 +23,30 @@ export type DataTier = 'FULL_BMS' | 'SERVICE_CHECK' | 'BASIC'
 export type BatteryChemistryKey = 'LFP' | 'NMC' | 'DEFAULT'
 
 export interface ThresholdConfig {
-  /** Minimum SoH (%) for CONTINUE_EV */
   continueEvMinSoh: number
-  /** Minimum SoH (%) for REPAIR (with serviceable fault) */
   repairMinSoh: number
-  /** Minimum SoH (%) for SECOND_LIFE */
   secondLifeMinSoh: number
-  /** Critical maximum temperature (°C) triggering mandatory RECYCLE */
   criticalTempC: number
-  /** Maximum temperature rise rate (°C/min) — assumption, needs expert review */
   maxTempRiseRateCPerMin: number
-  /** Maximum cell voltage imbalance (mV) — assumption, needs expert review */
   maxCellVoltageDeltaMv: number
-  /** Maximum internal resistance growth (%) — assumption, needs expert review */
   maxInternalResistanceGrowthPct: number
-  /** Minimum certainty (%) required to avoid TEST_REQUIRED */
-  minCertaintyPct: number
+}
+
+export interface CostConfig {
+  /** Cost per level of unsafe over-routing (k > j) — assumption - tune with domain input; sensitivity shown on /validation */
+  C_UNSAFE: number
+  /** Cost per level of wasteful under-routing (k < j) — assumption - tune with domain input; sensitivity shown on /validation */
+  C_WASTE: number
+  /** Cost of physical capacity test (TEST_REQUIRED) — assumption - tune with domain input; sensitivity shown on /validation */
+  C_TEST: number
 }
 
 /**
  * Assumed values from published second-life guidance; pending expert review.
- * Optional per-chemistry overrides (LFP vs NMC) default to the same values
- * until validated against chemistry-specific field aging data.
+ * Optional per-chemistry overrides (LFP vs NMC) default to the same values.
  */
 export const THRESHOLDS: Record<BatteryChemistryKey, ThresholdConfig> & {
   defaultUncertaintyByTier: Record<DataTier, number>
-  minCertaintyPct: number
 } = {
   DEFAULT: {
     continueEvMinSoh: 80,
@@ -57,7 +56,6 @@ export const THRESHOLDS: Record<BatteryChemistryKey, ThresholdConfig> & {
     maxTempRiseRateCPerMin: 2.0, // assumption, needs expert review
     maxCellVoltageDeltaMv: 150, // assumption, needs expert review
     maxInternalResistanceGrowthPct: 50, // assumption, needs expert review
-    minCertaintyPct: 80,
   },
   LFP: {
     continueEvMinSoh: 80,
@@ -67,7 +65,6 @@ export const THRESHOLDS: Record<BatteryChemistryKey, ThresholdConfig> & {
     maxTempRiseRateCPerMin: 2.0, // assumption, needs expert review
     maxCellVoltageDeltaMv: 150, // assumption, needs expert review
     maxInternalResistanceGrowthPct: 50, // assumption, needs expert review
-    minCertaintyPct: 80,
   },
   NMC: {
     continueEvMinSoh: 80,
@@ -77,7 +74,6 @@ export const THRESHOLDS: Record<BatteryChemistryKey, ThresholdConfig> & {
     maxTempRiseRateCPerMin: 2.0, // assumption, needs expert review
     maxCellVoltageDeltaMv: 150, // assumption, needs expert review
     maxInternalResistanceGrowthPct: 50, // assumption, needs expert review
-    minCertaintyPct: 80,
   },
   // Modelling assumptions for SoH estimation uncertainty (± percentage points) by data tier
   defaultUncertaintyByTier: {
@@ -85,11 +81,20 @@ export const THRESHOLDS: Record<BatteryChemistryKey, ThresholdConfig> & {
     SERVICE_CHECK: 4,
     BASIC: 8,
   },
-  minCertaintyPct: 80,
+}
+
+/**
+ * Asymmetric risk cost parameters.
+ * "assumption - tune with domain input; sensitivity shown on /validation"
+ */
+export const COST_CONFIG: CostConfig = {
+  C_UNSAFE: 10,
+  C_WASTE: 1,
+  C_TEST: 0.5,
 }
 
 export interface BatteryDecisionInput {
-  soh: number // State of Health (0-100)
+  soh: number // Estimated State of Health (0-100)
   cycles: number
   ageMonths: number
   maxTempC: number
@@ -99,7 +104,7 @@ export interface BatteryDecisionInput {
   safetyFlag?: boolean
   /** Telemetry quality tier; defaults to 'FULL_BMS' */
   dataTier?: DataTier
-  /** Optional explicit SoH uncertainty (± percentage points); overrides tier default */
+  /** Optional explicit SoH uncertainty (sigma in percentage points); overrides tier default */
   sohUncertaintyPts?: number
   /** Optional thermal rise rate (°C/min) */
   tempRiseRateCPerMin?: number
@@ -107,23 +112,38 @@ export interface BatteryDecisionInput {
   cellVoltageDeltaMv?: number
   /** Optional internal resistance growth (%) */
   internalResistanceGrowthPct?: number
+  /** Optional cost parameter overrides for sensitivity analysis */
+  costConfig?: Partial<CostConfig>
+}
+
+export interface LevelProbabilities {
+  recycle: number
+  secondLifeOrRepair: number
+  continueEv: number
+}
+
+export interface ExpectedCostByAction {
+  RECYCLE: number
+  SECOND_LIFE_OR_REPAIR: number
+  CONTINUE_EV: number
+  TEST_REQUIRED: number
 }
 
 export interface DecisionOutput {
   decision: LifecycleDecision
-  /** Provisional route before certainty gating (only differs when decision === 'TEST_REQUIRED') */
-  provisionalDecision?: Exclude<LifecycleDecision, 'TEST_REQUIRED'>
-  /** Computed certainty (0-100) using standard normal CDF(margin / uncertainty) */
+  /** Provisional deterministic/best-commit route */
+  provisionalDecision: Exclude<LifecycleDecision, 'TEST_REQUIRED'>
+  /** Probability (0-100) that the chosen level is the true level (or provisional level for TEST_REQUIRED) */
   certainty: number
-  /** SoH uncertainty used (± percentage points) */
+  /** SoH uncertainty sigma used (percentage points) */
   sohUncertaintyPts: number
-  /** [lower, upper] SoH confidence interval */
+  /** [lower, upper] SoH ~1-sigma interval */
   sohInterval: [number, number]
-  /** Nearest SoH threshold (60, 70, or 80) used in margin calculation */
   nearestThreshold: number
   dataTier: DataTier
-  /** Name of the safety signal that triggered RECYCLE, if any */
   triggeredSafetySignal?: string
+  levelProbabilities: LevelProbabilities
+  expectedCostByAction: ExpectedCostByAction
   reasons: string[]
   /** Point estimate of Remaining Useful Life in months (demo estimate) */
   estimatedRulMonths: number
@@ -140,7 +160,7 @@ function getThresholdsForChemistry(chemistry: string): ThresholdConfig {
 
 /**
  * Standard normal cumulative distribution function Φ(z).
- * Uses Abramowitz & Stegun (7.1.26) approximation for erf(z / sqrt(2)).
+ * Abramowitz & Stegun (7.1.26) approximation.
  */
 export function standardNormalCdf(z: number): number {
   const sign = z < 0 ? -1 : 1
@@ -164,7 +184,6 @@ function computeRulMonths(
 ): { point: number; range: [number, number] } {
   const safeAge = ageMonths > 0 ? ageMonths : 12
   const rawRate = (100 - soh) / safeAge
-  // Guard against 0 or negative degradation rate when soh >= 100
   const monthlyDegradationRate = rawRate > 0.05 ? rawRate : 0.25
 
   const clampRul = (s: number) => {
@@ -179,21 +198,7 @@ function computeRulMonths(
 }
 
 /**
- * Pure, safety-first, uncertainty-aware battery lifecycle decision engine.
- *
- * Certainty formula:
- *   margin = min(|soh - 60|, |soh - 70|, |soh - 80|)
- *   certainty = round(standardNormalCdf(margin / uncertainty) * 100)
- *
- * Evaluation order:
- * 1. Safety gate (NEVER overridable): maxTempC >= criticalTempC, safetyFlag,
- *    or any optional safety signal exceeding its configured limit -> RECYCLE.
- * 2. Provisional SoH & fault routing:
- *    - SoH >= 80 -> CONTINUE_EV
- *    - 70 <= SoH <= 80 with repairableFault or voltageAnomaly -> REPAIR
- *    - 60 <= SoH <= 80 -> SECOND_LIFE
- *    - SoH < 60 -> RECYCLE
- * 3. Certainty gate: if certainty < minCertaintyPct (default 80) -> TEST_REQUIRED.
+ * Pure, safety-first, asymmetric-risk battery lifecycle decision engine.
  */
 export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
   const {
@@ -210,16 +215,19 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
     tempRiseRateCPerMin,
     cellVoltageDeltaMv,
     internalResistanceGrowthPct,
+    costConfig: costOverrides,
   } = input
 
   const cfg = getThresholdsForChemistry(chemistry)
-  const uncertainty =
-    explicitUncertainty !== undefined && explicitUncertainty > 0
+  const costs: CostConfig = { ...COST_CONFIG, ...costOverrides }
+
+  const sigma =
+    explicitUncertainty !== undefined && explicitUncertainty >= 0
       ? explicitUncertainty
       : THRESHOLDS.defaultUncertaintyByTier[dataTier]
 
-  const sohLow = Math.max(0, Number((soh - uncertainty).toFixed(1)))
-  const sohHigh = Math.min(100, Number((soh + uncertainty).toFixed(1)))
+  const sohLow = Math.max(0, Number((soh - sigma).toFixed(1)))
+  const sohHigh = Math.min(100, Number((soh + sigma).toFixed(1)))
   const sohInterval: [number, number] = [sohLow, sohHigh]
 
   const thresholdCandidates = [
@@ -237,7 +245,7 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
     }
   }
 
-  // Rule 1: SAFETY GATE (always evaluated first, never overridable)
+  // Rule 1: HARD SAFETY GATE (always first, never overridable)
   const safetyTriggers: { signal: string; reason: string }[] = []
 
   if (maxTempC >= cfg.criticalTempC) {
@@ -290,120 +298,139 @@ export function decisionEngine(input: BatteryDecisionInput): DecisionOutput {
 
     return {
       decision: 'RECYCLE',
+      provisionalDecision: 'RECYCLE',
       certainty: 100,
-      sohUncertaintyPts: uncertainty,
+      sohUncertaintyPts: sigma,
       sohInterval,
       nearestThreshold,
       dataTier,
       triggeredSafetySignal: safetyTriggers.map((s) => s.signal).join(', '),
+      levelProbabilities: { recycle: 1, secondLifeOrRepair: 0, continueEv: 0 },
+      expectedCostByAction: {
+        RECYCLE: 0,
+        SECOND_LIFE_OR_REPAIR: costs.C_UNSAFE,
+        CONTINUE_EV: costs.C_UNSAFE * 2,
+        TEST_REQUIRED: costs.C_TEST,
+      },
       reasons,
       estimatedRulMonths: 0,
       rulRangeMonths: [0, 0],
     }
   }
 
-  // Compute certainty from SoH margin and uncertainty: Φ(margin / uncertainty) * 100
-  const z = margin / uncertainty
-  const certainty = Math.round(standardNormalCdf(z) * 100)
+  // Compute P(true level = j) for j in {0: <60, 1: 60-80, 2: >=80}
+  let p0: number
+  let p1: number
+  let p2: number
 
-  // Determine provisional route based on SoH and repairable fault
-  let provisionalDecision: Exclude<LifecycleDecision, 'TEST_REQUIRED'>
-  let floorSoh = cfg.secondLifeMinSoh
-  const reasons: string[] = []
+  if (sigma === 0) {
+    p0 = soh < cfg.secondLifeMinSoh ? 1 : 0
+    p2 = soh >= cfg.continueEvMinSoh ? 1 : 0
+    p1 = 1 - p0 - p2
+  } else {
+    p0 = standardNormalCdf((cfg.secondLifeMinSoh - soh) / sigma)
+    p2 = 1 - standardNormalCdf((cfg.continueEvMinSoh - soh) / sigma)
+    p1 = Math.max(0, 1 - p0 - p2)
+    const sum = p0 + p1 + p2
+    p0 /= sum
+    p1 /= sum
+    p2 /= sum
+  }
+
+  const probs = [p0, p1, p2]
+  const expectedCostForLevel = (k: 0 | 1 | 2): number => {
+    let total = 0
+    for (let j = 0; j < 3; j++) {
+      if (k > j) total += probs[j] * costs.C_UNSAFE * (k - j)
+      else if (k < j) total += probs[j] * costs.C_WASTE * (j - k)
+    }
+    return Number(total.toFixed(4))
+  }
+
+  const cost0 = expectedCostForLevel(0)
+  const cost1 = expectedCostForLevel(1)
+  const cost2 = expectedCostForLevel(2)
+  const costTest = Number(costs.C_TEST.toFixed(4))
+
+  const expectedCostByAction: ExpectedCostByAction = {
+    RECYCLE: cost0,
+    SECOND_LIFE_OR_REPAIR: cost1,
+    CONTINUE_EV: cost2,
+    TEST_REQUIRED: costTest,
+  }
+
+  // Best commit level (0, 1, or 2)
+  const commitCosts: { level: 0 | 1 | 2; cost: number }[] = [
+    { level: 0, cost: cost0 },
+    { level: 1, cost: cost1 },
+    { level: 2, cost: cost2 },
+  ]
+  commitCosts.sort((a, b) => a.cost - b.cost)
+  const bestCommit = commitCosts[0]
 
   const hasRepairableFault = Boolean(
     repairableFault || (voltageAnomaly && soh >= cfg.repairMinSoh && soh <= cfg.continueEvMinSoh)
   )
 
-  if (soh >= cfg.continueEvMinSoh) {
-    provisionalDecision = 'CONTINUE_EV'
-    floorSoh = cfg.repairMinSoh
-    reasons.push(
-      `State of Health (SoH) is ${soh}% (±${uncertainty} pts, ${dataTier}), meeting the ${cfg.continueEvMinSoh}% CONTINUE_EV threshold.`
+  const levelToRoute = (lvl: 0 | 1 | 2): Exclude<LifecycleDecision, 'TEST_REQUIRED'> => {
+    if (lvl === 2) return 'CONTINUE_EV'
+    if (lvl === 1) return hasRepairableFault ? 'REPAIR' : 'SECOND_LIFE'
+    return 'RECYCLE'
+  }
+
+  const provisionalDecision = levelToRoute(bestCommit.level)
+  const decision: LifecycleDecision =
+    costTest < bestCommit.cost ? 'TEST_REQUIRED' : provisionalDecision
+
+  const certainty = Math.round(probs[bestCommit.level] * 100)
+
+  const floorSoh =
+    provisionalDecision === 'CONTINUE_EV'
+      ? cfg.repairMinSoh
+      : provisionalDecision === 'RECYCLE'
+      ? 0
+      : cfg.secondLifeMinSoh
+
+  const rul =
+    provisionalDecision === 'RECYCLE'
+      ? { point: 0, range: [0, 0] as [number, number] }
+      : computeRulMonths(soh, floorSoh, ageMonths, sigma)
+
+  const reasons: string[] = [
+    `Estimated SoH is ${soh}% (±${sigma} pts, ${dataTier}); P(<60%)=${(p0 * 100).toFixed(1)}%, P(60–80%)=${(p1 * 100).toFixed(1)}%, P(>=80%)=${(p2 * 100).toFixed(1)}%.`,
+    `Expected costs (C_UNSAFE=${costs.C_UNSAFE}, C_WASTE=${costs.C_WASTE}, C_TEST=${costs.C_TEST}): RECYCLE=${cost0.toFixed(2)}, SECOND_LIFE/REPAIR=${cost1.toFixed(2)}, CONTINUE_EV=${cost2.toFixed(2)}, TEST=${costTest.toFixed(2)}.`,
+    `Maximum temperature is ${maxTempC}°C (limit ${cfg.criticalTempC}°C); ${cycles.toLocaleString()} cycles over ${ageMonths} months (${chemistry}).`,
+  ]
+
+  if (decision === 'TEST_REQUIRED') {
+    reasons.unshift(
+      `TEST_REQUIRED minimizes expected cost (${costTest.toFixed(2)} < ${bestCommit.cost.toFixed(2)} for ${provisionalDecision}); physical capacity test recommended.`
     )
-    reasons.push(
-      `Maximum temperature is ${maxTempC}°C, below the ${cfg.criticalTempC}°C safety limit.`
-    )
-    reasons.push(
-      `Battery has completed ${cycles.toLocaleString()} cycles over ${ageMonths} months (${chemistry}).`
-    )
-  } else if (soh >= cfg.repairMinSoh && soh <= cfg.continueEvMinSoh && hasRepairableFault) {
-    provisionalDecision = 'REPAIR'
-    floorSoh = cfg.secondLifeMinSoh
+  } else if (provisionalDecision === 'REPAIR') {
     const faultDescription =
       typeof repairableFault === 'string'
         ? repairableFault
         : voltageAnomaly
         ? 'Cell voltage anomaly flagged in pack telemetry'
         : 'Repairable fault detected'
-    reasons.push(
-      `State of Health (SoH) is ${soh}% (±${uncertainty} pts, ${dataTier}), within the ${cfg.repairMinSoh}%–${cfg.continueEvMinSoh}% serviceable range.`
-    )
     reasons.push(`Repairable fault identified: ${faultDescription}.`)
-    reasons.push(
-      `Maximum temperature is ${maxTempC}°C, within safe thermal limits (< ${cfg.criticalTempC}°C).`
-    )
-  } else if (soh >= cfg.secondLifeMinSoh && soh <= cfg.continueEvMinSoh) {
-    provisionalDecision = 'SECOND_LIFE'
-    floorSoh = cfg.secondLifeMinSoh
-    reasons.push(
-      `State of Health (SoH) is ${soh}% (±${uncertainty} pts, ${dataTier}), within the ${cfg.secondLifeMinSoh}%–${cfg.continueEvMinSoh}% second-life range with no safety flags.`
-    )
-    reasons.push(
-      `Maximum temperature is ${maxTempC}°C (< ${cfg.criticalTempC}°C); voltage anomaly: ${voltageAnomaly ? 'true' : 'false'}.`
-    )
-    reasons.push(
-      `Battery has completed ${cycles.toLocaleString()} cycles over ${ageMonths} months (${chemistry}).`
-    )
-  } else {
-    provisionalDecision = 'RECYCLE'
-    floorSoh = 0
-    reasons.push(
-      `State of Health (SoH) is ${soh}% (±${uncertainty} pts, ${dataTier}), below the ${cfg.secondLifeMinSoh}% minimum reuse threshold.`
-    )
-    reasons.push(
-      `Battery has accumulated ${cycles.toLocaleString()} cycles over ${ageMonths} months (${chemistry}).`
-    )
-    reasons.push('Rule enforced: SoH < 60% mandates RECYCLE.')
-  }
-
-  const rul =
-    provisionalDecision === 'RECYCLE'
-      ? { point: 0, range: [0, 0] as [number, number] }
-      : computeRulMonths(soh, floorSoh, ageMonths, uncertainty)
-
-  // Rule 3: CERTAINTY GATE -> TEST_REQUIRED if certainty < minCertaintyPct
-  if (certainty < cfg.minCertaintyPct) {
-    return {
-      decision: 'TEST_REQUIRED',
-      provisionalDecision,
-      certainty,
-      sohUncertaintyPts: uncertainty,
-      sohInterval,
-      nearestThreshold,
-      dataTier,
-      reasons: [
-        `SoH interval [${sohLow}%, ${sohHigh}%] straddles the ${nearestThreshold}% threshold; a physical capacity test is recommended.`,
-        `Computed certainty is ${certainty}% (below the ${cfg.minCertaintyPct}% minimum gate) based on ${margin.toFixed(1)} pt margin and ±${uncertainty} pt uncertainty (${dataTier}).`,
-        `Provisional route if confirmed: ${provisionalDecision}.`,
-        ...reasons,
-      ],
-      estimatedRulMonths: rul.point,
-      rulRangeMonths: rul.range,
-    }
   }
 
   return {
-    decision: provisionalDecision,
+    decision,
+    provisionalDecision,
     certainty,
-    sohUncertaintyPts: uncertainty,
+    sohUncertaintyPts: sigma,
     sohInterval,
     nearestThreshold,
     dataTier,
-    reasons: [
-      ...reasons,
-      `Computed certainty: ${certainty}% (margin ${margin.toFixed(1)} pts / ±${uncertainty} pts under ${dataTier} tier).`,
-    ],
+    levelProbabilities: {
+      recycle: Number(p0.toFixed(4)),
+      secondLifeOrRepair: Number(p1.toFixed(4)),
+      continueEv: Number(p2.toFixed(4)),
+    },
+    expectedCostByAction,
+    reasons,
     estimatedRulMonths: rul.point,
     rulRangeMonths: rul.range,
   }

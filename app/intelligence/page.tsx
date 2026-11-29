@@ -428,6 +428,43 @@ export default function IntelligencePage() {
                         <span>{reason}</span>
                       </p>
                     ))}
+                    <div className="mt-4 bg-white rounded-xl p-4 border border-primary-200 overflow-x-auto">
+                      <p className="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-2">
+                        Asymmetric Expected-Cost Breakdown (Minimum Cost Wins)
+                      </p>
+                      <table className="w-full text-xs text-left">
+                        <thead>
+                          <tr className="border-b border-primary-100 text-primary-500">
+                            <th className="py-1.5 pr-3">Action</th>
+                            <th className="py-1.5 pr-3">True-Level Prob</th>
+                            <th className="py-1.5">Expected Cost</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-primary-100">
+                          <tr>
+                            <td className="py-1.5 pr-3 font-medium">RECYCLE (Level 0)</td>
+                            <td className="py-1.5 pr-3">{(evaluation.levelProbabilities.recycle * 100).toFixed(1)}%</td>
+                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.RECYCLE.toFixed(2)}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 pr-3 font-medium">SECOND_LIFE / REPAIR (Level 1)</td>
+                            <td className="py-1.5 pr-3">{(evaluation.levelProbabilities.secondLifeOrRepair * 100).toFixed(1)}%</td>
+                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.SECOND_LIFE_OR_REPAIR.toFixed(2)}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 pr-3 font-medium">CONTINUE_EV (Level 2)</td>
+                            <td className="py-1.5 pr-3">{(evaluation.levelProbabilities.continueEv * 100).toFixed(1)}%</td>
+                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.CONTINUE_EV.toFixed(2)}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 pr-3 font-medium">TEST_REQUIRED</td>
+                            <td className="py-1.5 pr-3">—</td>
+                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.TEST_REQUIRED.toFixed(2)}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
                     <div className="pt-4 mt-2 border-t border-primary-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-primary-900 font-medium">
                       <span>
                         Estimated RUL:{' '}
