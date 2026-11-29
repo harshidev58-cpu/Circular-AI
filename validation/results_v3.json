@@ -1,0 +1,1138 @@
+{
+  "status": "completed",
+  "version": "v3-multi-regime",
+  "generated_at_utc": "2026-11-29T17:57:04.428389+00:00",
+  "git_commit": "1fe979f",
+  "seed": 42,
+  "split_method": "Nested Leave-One-Battery-Out (LOBO) per dataset and pooled \u2014 zero cycle leakage",
+  "chemistry_summary": {
+    "LiCoO2_NCA_18650": {
+      "cells": 18,
+      "cycles": 1448,
+      "soh_mae_pts": 10.74,
+      "unsafe_pct": 2.35
+    },
+    "LFP": {
+      "status": "pending \u2014 0 LFP cells in validation/data/"
+    }
+  },
+  "band_coverage_cells": {
+    "ge_80": 18,
+    "70_to_80": 11,
+    "60_to_70": 5,
+    "lt_60": 4,
+    "safety_temp_ge_48": 4
+  },
+  "per_dataset": {
+    "NASA_FY08Q4_24C": {
+      "cells": [
+        "B0005",
+        "B0006",
+        "B0007",
+        "B0018"
+      ],
+      "n_cells": 4,
+      "total_cycles": 636,
+      "metrics": {
+        "soh_mae_pts": 3.94,
+        "soh_rmse_pts": 4.29
+      },
+      "calibration": {
+        "cov80_pct": 78.5,
+        "cov90_pct": 88.7
+      },
+      "decision_agreement": {
+        "n": 636,
+        "unsafe_count": 6,
+        "unsafe_pct": 0.94,
+        "wasteful_count": 39,
+        "wasteful_pct": 6.13,
+        "test_required_count": 181,
+        "test_required_pct": 28.46,
+        "decided_agreement_pct": 90.11
+      },
+      "bootstrap_95ci": {
+        "soh_mae_pts": [
+          2.85,
+          4.6
+        ],
+        "unsafe_pct": [
+          0.0,
+          2.68
+        ],
+        "test_required_pct": [
+          15.62,
+          41.07
+        ]
+      },
+      "tradeoff_curve": [
+        {
+          "c_unsafe": 3,
+          "unsafe_pct": 2.36,
+          "unsafe_count": 15,
+          "test_required_pct": 17.14,
+          "wasteful_pct": 6.13,
+          "decided_agreement_pct": 89.75
+        },
+        {
+          "c_unsafe": 10,
+          "unsafe_pct": 0.94,
+          "unsafe_count": 6,
+          "test_required_pct": 41.35,
+          "wasteful_pct": 5.97,
+          "decided_agreement_pct": 88.2
+        },
+        {
+          "c_unsafe": 30,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 58.81,
+          "wasteful_pct": 5.66,
+          "decided_agreement_pct": 86.26
+        },
+        {
+          "c_unsafe": 100,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 76.1,
+          "wasteful_pct": 4.09,
+          "decided_agreement_pct": 82.89
+        }
+      ],
+      "per_cell": [
+        {
+          "cell_id": "B0005",
+          "dataset_id": "NASA_FY08Q4_24C",
+          "cycles": 168,
+          "soh_min": 69.35,
+          "soh_max": 100.0,
+          "max_temp_c": 41.5,
+          "tuned_window": 9,
+          "tuned_c_unsafe": 10,
+          "soh_mae_pts": 3.86,
+          "soh_rmse_pts": 4.1,
+          "cov80_pct": 96.4,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 9.52,
+          "test_required_pct": 44.64,
+          "decided_agreement_pct": 82.8
+        },
+        {
+          "cell_id": "B0006",
+          "dataset_id": "NASA_FY08Q4_24C",
+          "cycles": 168,
+          "soh_min": 56.69,
+          "soh_max": 100.0,
+          "max_temp_c": 42.0,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 10,
+          "soh_mae_pts": 4.84,
+          "soh_rmse_pts": 4.95,
+          "cov80_pct": 24.4,
+          "cov90_pct": 57.1,
+          "unsafe_pct": 3.57,
+          "unsafe_count": 6,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 10.71,
+          "decided_agreement_pct": 96.0
+        },
+        {
+          "cell_id": "B0007",
+          "dataset_id": "NASA_FY08Q4_24C",
+          "cycles": 168,
+          "soh_min": 74.06,
+          "soh_max": 100.0,
+          "max_temp_c": 42.3,
+          "tuned_window": 9,
+          "tuned_c_unsafe": 10,
+          "soh_mae_pts": 4.32,
+          "soh_rmse_pts": 4.65,
+          "cov80_pct": 97.6,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 13.1,
+          "test_required_pct": 30.36,
+          "decided_agreement_pct": 81.2
+        },
+        {
+          "cell_id": "B0018",
+          "dataset_id": "NASA_FY08Q4_24C",
+          "cycles": 132,
+          "soh_min": 72.29,
+          "soh_max": 100.0,
+          "max_temp_c": 38.9,
+          "tuned_window": 9,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 2.42,
+          "soh_rmse_pts": 2.97,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.76,
+          "test_required_pct": 28.03,
+          "decided_agreement_pct": 98.95
+        }
+      ]
+    },
+    "NASA_25_28_24C_SquareWave": {
+      "cells": [
+        "B0025",
+        "B0026",
+        "B0027",
+        "B0028"
+      ],
+      "n_cells": 4,
+      "total_cycles": 112,
+      "metrics": {
+        "soh_mae_pts": 2.41,
+        "soh_rmse_pts": 4.18
+      },
+      "calibration": {
+        "cov80_pct": 72.3,
+        "cov90_pct": 72.3
+      },
+      "decision_agreement": {
+        "n": 112,
+        "unsafe_count": 1,
+        "unsafe_pct": 0.89,
+        "wasteful_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_count": 0,
+        "test_required_pct": 0.0,
+        "decided_agreement_pct": 99.11
+      },
+      "bootstrap_95ci": {
+        "soh_mae_pts": [
+          0.48,
+          5.34
+        ],
+        "unsafe_pct": [
+          0.0,
+          2.68
+        ],
+        "test_required_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "tradeoff_curve": [
+        {
+          "c_unsafe": 3,
+          "unsafe_pct": 0.89,
+          "unsafe_count": 1,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 99.11
+        },
+        {
+          "c_unsafe": 10,
+          "unsafe_pct": 0.89,
+          "unsafe_count": 1,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 99.11
+        },
+        {
+          "c_unsafe": 30,
+          "unsafe_pct": 0.89,
+          "unsafe_count": 1,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 99.11
+        },
+        {
+          "c_unsafe": 100,
+          "unsafe_pct": 0.89,
+          "unsafe_count": 1,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 99.11
+        }
+      ],
+      "per_cell": [
+        {
+          "cell_id": "B0025",
+          "dataset_id": "NASA_25_28_24C_SquareWave",
+          "cycles": 28,
+          "soh_min": 95.71,
+          "soh_max": 100.11,
+          "max_temp_c": 41.8,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 0.59,
+          "soh_rmse_pts": 0.66,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0026",
+          "dataset_id": "NASA_25_28_24C_SquareWave",
+          "cycles": 28,
+          "soh_min": 76.46,
+          "soh_max": 100.18,
+          "max_temp_c": 40.9,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 1.74,
+          "soh_rmse_pts": 4.46,
+          "cov80_pct": 89.3,
+          "cov90_pct": 89.3,
+          "unsafe_pct": 3.57,
+          "unsafe_count": 1,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 96.43
+        },
+        {
+          "cell_id": "B0027",
+          "dataset_id": "NASA_25_28_24C_SquareWave",
+          "cycles": 28,
+          "soh_min": 97.08,
+          "soh_max": 100.0,
+          "max_temp_c": 43.2,
+          "tuned_window": 7,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 0.37,
+          "soh_rmse_pts": 0.5,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0028",
+          "dataset_id": "NASA_25_28_24C_SquareWave",
+          "cycles": 28,
+          "soh_min": 95.15,
+          "soh_max": 100.01,
+          "max_temp_c": 32.5,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 6.92,
+          "soh_rmse_pts": 7.03,
+          "cov80_pct": 0.0,
+          "cov90_pct": 0.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        }
+      ]
+    },
+    "NASA_29_32_43C": {
+      "cells": [
+        "B0029",
+        "B0030",
+        "B0031",
+        "B0032"
+      ],
+      "n_cells": 4,
+      "total_cycles": 160,
+      "metrics": {
+        "soh_mae_pts": 1.68,
+        "soh_rmse_pts": 2.13
+      },
+      "calibration": {
+        "cov80_pct": 66.9,
+        "cov90_pct": 85.0
+      },
+      "decision_agreement": {
+        "n": 160,
+        "unsafe_count": 0,
+        "unsafe_pct": 0.0,
+        "wasteful_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_count": 0,
+        "test_required_pct": 0.0,
+        "decided_agreement_pct": 100.0
+      },
+      "bootstrap_95ci": {
+        "soh_mae_pts": [
+          0.96,
+          2.4
+        ],
+        "unsafe_pct": [
+          0.0,
+          0.0
+        ],
+        "test_required_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "tradeoff_curve": [
+        {
+          "c_unsafe": 3,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "c_unsafe": 10,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "c_unsafe": 30,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "c_unsafe": 100,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 0.0,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        }
+      ],
+      "per_cell": [
+        {
+          "cell_id": "B0029",
+          "dataset_id": "NASA_29_32_43C",
+          "cycles": 40,
+          "soh_min": 94.97,
+          "soh_max": 108.67,
+          "max_temp_c": 60.3,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 0.67,
+          "soh_rmse_pts": 1.09,
+          "cov80_pct": 92.5,
+          "cov90_pct": 95.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0030",
+          "dataset_id": "NASA_29_32_43C",
+          "cycles": 40,
+          "soh_min": 94.37,
+          "soh_max": 107.58,
+          "max_temp_c": 63.0,
+          "tuned_window": 9,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 2.12,
+          "soh_rmse_pts": 2.38,
+          "cov80_pct": 80.0,
+          "cov90_pct": 97.5,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0031",
+          "dataset_id": "NASA_29_32_43C",
+          "cycles": 40,
+          "soh_min": 100.0,
+          "soh_max": 109.97,
+          "max_temp_c": 62.1,
+          "tuned_window": 5,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 1.25,
+          "soh_rmse_pts": 1.83,
+          "cov80_pct": 85.0,
+          "cov90_pct": 92.5,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0032",
+          "dataset_id": "NASA_29_32_43C",
+          "cycles": 40,
+          "soh_min": 95.95,
+          "soh_max": 111.1,
+          "max_temp_c": 63.0,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 2.68,
+          "soh_rmse_pts": 2.81,
+          "cov80_pct": 10.0,
+          "cov90_pct": 55.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        }
+      ]
+    },
+    "NASA_42_48_4C": {
+      "cells": [
+        "B0042",
+        "B0043",
+        "B0044",
+        "B0046",
+        "B0047",
+        "B0048"
+      ],
+      "n_cells": 6,
+      "total_cycles": 540,
+      "metrics": {
+        "soh_mae_pts": 10.97,
+        "soh_rmse_pts": 21.73
+      },
+      "calibration": {
+        "cov80_pct": 89.1,
+        "cov90_pct": 92.6
+      },
+      "decision_agreement": {
+        "n": 540,
+        "unsafe_count": 0,
+        "unsafe_pct": 0.0,
+        "wasteful_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_count": 402,
+        "test_required_pct": 74.44,
+        "decided_agreement_pct": 100.0
+      },
+      "bootstrap_95ci": {
+        "soh_mae_pts": [
+          4.15,
+          21.68
+        ],
+        "unsafe_pct": [
+          0.0,
+          0.0
+        ],
+        "test_required_pct": [
+          53.03,
+          96.93
+        ]
+      },
+      "tradeoff_curve": [
+        {
+          "c_unsafe": 3,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 73.89,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "c_unsafe": 10,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 80.19,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "c_unsafe": 30,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 80.93,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "c_unsafe": 100,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "test_required_pct": 80.93,
+          "wasteful_pct": 0.0,
+          "decided_agreement_pct": 100.0
+        }
+      ],
+      "per_cell": [
+        {
+          "cell_id": "B0042",
+          "dataset_id": "NASA_42_48_4C",
+          "cycles": 111,
+          "soh_min": 3.6,
+          "soh_max": 100.16,
+          "max_temp_c": 41.7,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 30,
+          "soh_mae_pts": 34.01,
+          "soh_rmse_pts": 46.55,
+          "cov80_pct": 46.8,
+          "cov90_pct": 64.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 90.09,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0043",
+          "dataset_id": "NASA_42_48_4C",
+          "cycles": 111,
+          "soh_min": 3.3,
+          "soh_max": 100.0,
+          "max_temp_c": 38.1,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 5.18,
+          "soh_rmse_pts": 5.8,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 57.66,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0044",
+          "dataset_id": "NASA_42_48_4C",
+          "cycles": 111,
+          "soh_min": 3.27,
+          "soh_max": 100.0,
+          "max_temp_c": 39.1,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 6.23,
+          "soh_rmse_pts": 7.08,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 29.73,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0046",
+          "dataset_id": "NASA_42_48_4C",
+          "cycles": 69,
+          "soh_min": 65.02,
+          "soh_max": 100.0,
+          "max_temp_c": 15.4,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 30,
+          "soh_mae_pts": 5.89,
+          "soh_rmse_pts": 6.02,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 100.0,
+          "decided_agreement_pct": 0.0
+        },
+        {
+          "cell_id": "B0047",
+          "dataset_id": "NASA_42_48_4C",
+          "cycles": 69,
+          "soh_min": 66.06,
+          "soh_max": 100.0,
+          "max_temp_c": 13.2,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 2.32,
+          "soh_rmse_pts": 2.73,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 98.55,
+          "decided_agreement_pct": 100.0
+        },
+        {
+          "cell_id": "B0048",
+          "dataset_id": "NASA_42_48_4C",
+          "cycles": 69,
+          "soh_min": 69.82,
+          "soh_max": 100.0,
+          "max_temp_c": 11.6,
+          "tuned_window": 1,
+          "tuned_c_unsafe": 3,
+          "soh_mae_pts": 4.55,
+          "soh_rmse_pts": 5.37,
+          "cov80_pct": 100.0,
+          "cov90_pct": 100.0,
+          "unsafe_pct": 0.0,
+          "unsafe_count": 0,
+          "wasteful_pct": 0.0,
+          "test_required_pct": 98.55,
+          "decided_agreement_pct": 100.0
+        }
+      ]
+    }
+  },
+  "pooled": {
+    "cells": [
+      "B0005",
+      "B0006",
+      "B0007",
+      "B0018",
+      "B0025",
+      "B0026",
+      "B0027",
+      "B0028",
+      "B0029",
+      "B0030",
+      "B0031",
+      "B0032",
+      "B0042",
+      "B0043",
+      "B0044",
+      "B0046",
+      "B0047",
+      "B0048"
+    ],
+    "n_cells": 18,
+    "total_cycles": 1448,
+    "metrics": {
+      "soh_mae_pts": 10.74,
+      "soh_rmse_pts": 19.14
+    },
+    "calibration": {
+      "cov80_pct": 88.5,
+      "cov90_pct": 92.2
+    },
+    "decision_agreement": {
+      "n": 1448,
+      "unsafe_count": 34,
+      "unsafe_pct": 2.35,
+      "wasteful_count": 8,
+      "wasteful_pct": 0.55,
+      "test_required_count": 1148,
+      "test_required_pct": 79.28,
+      "decided_agreement_pct": 86.0
+    },
+    "bootstrap_95ci": {
+      "soh_mae_pts": [
+        6.55,
+        16.97
+      ],
+      "unsafe_pct": [
+        0.0,
+        7.92
+      ],
+      "test_required_pct": [
+        62.21,
+        90.48
+      ]
+    },
+    "tradeoff_curve": [
+      {
+        "c_unsafe": 3,
+        "unsafe_pct": 2.56,
+        "unsafe_count": 37,
+        "test_required_pct": 66.57,
+        "wasteful_pct": 1.86,
+        "decided_agreement_pct": 86.78
+      },
+      {
+        "c_unsafe": 10,
+        "unsafe_pct": 2.42,
+        "unsafe_count": 35,
+        "test_required_pct": 70.65,
+        "wasteful_pct": 1.24,
+        "decided_agreement_pct": 87.53
+      },
+      {
+        "c_unsafe": 30,
+        "unsafe_pct": 2.35,
+        "unsafe_count": 34,
+        "test_required_pct": 79.28,
+        "wasteful_pct": 0.55,
+        "decided_agreement_pct": 86.0
+      },
+      {
+        "c_unsafe": 100,
+        "unsafe_pct": 2.35,
+        "unsafe_count": 34,
+        "test_required_pct": 79.28,
+        "wasteful_pct": 0.55,
+        "decided_agreement_pct": 86.0
+      }
+    ],
+    "per_cell": [
+      {
+        "cell_id": "B0005",
+        "dataset_id": "NASA_FY08Q4_24C",
+        "cycles": 168,
+        "soh_min": 69.35,
+        "soh_max": 100.0,
+        "max_temp_c": 41.5,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 2.76,
+        "soh_rmse_pts": 3.3,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0006",
+        "dataset_id": "NASA_FY08Q4_24C",
+        "cycles": 168,
+        "soh_min": 56.69,
+        "soh_max": 100.0,
+        "max_temp_c": 42.0,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 6.03,
+        "soh_rmse_pts": 6.89,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0007",
+        "dataset_id": "NASA_FY08Q4_24C",
+        "cycles": 168,
+        "soh_min": 74.06,
+        "soh_max": 100.0,
+        "max_temp_c": 42.3,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 9.7,
+        "soh_rmse_pts": 9.94,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0018",
+        "dataset_id": "NASA_FY08Q4_24C",
+        "cycles": 132,
+        "soh_min": 72.29,
+        "soh_max": 100.0,
+        "max_temp_c": 38.9,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 5.04,
+        "soh_rmse_pts": 5.27,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0025",
+        "dataset_id": "NASA_25_28_24C_SquareWave",
+        "cycles": 28,
+        "soh_min": 95.71,
+        "soh_max": 100.11,
+        "max_temp_c": 41.8,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 6.65,
+        "soh_rmse_pts": 6.76,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0026",
+        "dataset_id": "NASA_25_28_24C_SquareWave",
+        "cycles": 28,
+        "soh_min": 76.46,
+        "soh_max": 100.18,
+        "max_temp_c": 40.9,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 7.06,
+        "soh_rmse_pts": 8.34,
+        "cov80_pct": 96.4,
+        "cov90_pct": 96.4,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0027",
+        "dataset_id": "NASA_25_28_24C_SquareWave",
+        "cycles": 28,
+        "soh_min": 97.08,
+        "soh_max": 100.0,
+        "max_temp_c": 43.2,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 6.01,
+        "soh_rmse_pts": 6.05,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0028",
+        "dataset_id": "NASA_25_28_24C_SquareWave",
+        "cycles": 28,
+        "soh_min": 95.15,
+        "soh_max": 100.01,
+        "max_temp_c": 32.5,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 6.92,
+        "soh_rmse_pts": 7.03,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0029",
+        "dataset_id": "NASA_29_32_43C",
+        "cycles": 40,
+        "soh_min": 94.97,
+        "soh_max": 108.67,
+        "max_temp_c": 60.3,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 13.2,
+        "soh_rmse_pts": 13.34,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 0.0,
+        "decided_agreement_pct": 100.0
+      },
+      {
+        "cell_id": "B0030",
+        "dataset_id": "NASA_29_32_43C",
+        "cycles": 40,
+        "soh_min": 94.37,
+        "soh_max": 107.58,
+        "max_temp_c": 63.0,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 9.13,
+        "soh_rmse_pts": 9.29,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 0.0,
+        "decided_agreement_pct": 100.0
+      },
+      {
+        "cell_id": "B0031",
+        "dataset_id": "NASA_29_32_43C",
+        "cycles": 40,
+        "soh_min": 100.0,
+        "soh_max": 109.97,
+        "max_temp_c": 62.1,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 3.69,
+        "soh_rmse_pts": 4.17,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 0.0,
+        "decided_agreement_pct": 100.0
+      },
+      {
+        "cell_id": "B0032",
+        "dataset_id": "NASA_29_32_43C",
+        "cycles": 40,
+        "soh_min": 95.95,
+        "soh_max": 111.1,
+        "max_temp_c": 63.0,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 3.24,
+        "soh_rmse_pts": 3.86,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 0.0,
+        "decided_agreement_pct": 100.0
+      },
+      {
+        "cell_id": "B0042",
+        "dataset_id": "NASA_42_48_4C",
+        "cycles": 111,
+        "soh_min": 3.6,
+        "soh_max": 100.16,
+        "max_temp_c": 41.7,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 100,
+        "soh_mae_pts": 41.01,
+        "soh_rmse_pts": 58.94,
+        "cov80_pct": 23.4,
+        "cov90_pct": 58.6,
+        "unsafe_pct": 30.63,
+        "unsafe_count": 34,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 63.96,
+        "decided_agreement_pct": 15.0
+      },
+      {
+        "cell_id": "B0043",
+        "dataset_id": "NASA_42_48_4C",
+        "cycles": 111,
+        "soh_min": 3.3,
+        "soh_max": 100.0,
+        "max_temp_c": 38.1,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 15.96,
+        "soh_rmse_pts": 18.47,
+        "cov80_pct": 64.0,
+        "cov90_pct": 70.3,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 58.56,
+        "decided_agreement_pct": 100.0
+      },
+      {
+        "cell_id": "B0044",
+        "dataset_id": "NASA_42_48_4C",
+        "cycles": 111,
+        "soh_min": 3.27,
+        "soh_max": 100.0,
+        "max_temp_c": 39.1,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 15.81,
+        "soh_rmse_pts": 18.71,
+        "cov80_pct": 64.0,
+        "cov90_pct": 70.3,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 58.56,
+        "decided_agreement_pct": 100.0
+      },
+      {
+        "cell_id": "B0046",
+        "dataset_id": "NASA_42_48_4C",
+        "cycles": 69,
+        "soh_min": 65.02,
+        "soh_max": 100.0,
+        "max_temp_c": 15.4,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 2.23,
+        "soh_rmse_pts": 2.41,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 0.0,
+        "test_required_pct": 100.0,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0047",
+        "dataset_id": "NASA_42_48_4C",
+        "cycles": 69,
+        "soh_min": 66.06,
+        "soh_max": 100.0,
+        "max_temp_c": 13.2,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 9.76,
+        "soh_rmse_pts": 9.83,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 5.8,
+        "test_required_pct": 94.2,
+        "decided_agreement_pct": 0.0
+      },
+      {
+        "cell_id": "B0048",
+        "dataset_id": "NASA_42_48_4C",
+        "cycles": 69,
+        "soh_min": 69.82,
+        "soh_max": 100.0,
+        "max_temp_c": 11.6,
+        "tuned_window": 1,
+        "tuned_c_unsafe": 30,
+        "soh_mae_pts": 13.96,
+        "soh_rmse_pts": 14.04,
+        "cov80_pct": 100.0,
+        "cov90_pct": 100.0,
+        "unsafe_pct": 0.0,
+        "unsafe_count": 0,
+        "wasteful_pct": 5.8,
+        "test_required_pct": 94.2,
+        "decided_agreement_pct": 0.0
+      }
+    ]
+  },
+  "file_sha256": {
+    "B0005.mat": "0eae4585baf3f200c09fe24c5ab884f1889679fc75206ca1aa19da704104f0b0",
+    "B0006.mat": "fa818ab4db5db8ab21e910b6dd6c3e20d3761bb9672089e1a4de8f96074616c5",
+    "B0007.mat": "d022afa086efaf54ab5b63f05220f5be178c8027e2fa8d68589db0e85a441a3b",
+    "B0018.mat": "d1e6c923a43ea1c9666b3a90bbb521757a067fd60b4d17dbfaa49c50b179da69",
+    "B0025.mat": "38894747a9c79d719e95a2e6c42be18017e29c522b760056b680a65105d1a15f",
+    "B0026.mat": "ca5eee0b33d8070e3a6c254696444a0c65a12f40587fcfc8db858640b2e6e36c",
+    "B0027.mat": "de2b4045ef20a6900885e169f3540664bb637f5f94b41fb4333c31d759237209",
+    "B0028.mat": "050c377e85a2c41165f2e2e0d22bf9575385dd8c835a713c27edb65af6bb25e8",
+    "B0029.mat": "da9c63ac7b8a10d2354ff53fec9be23f4194352e667de5c503b069f7d267ebb2",
+    "B0030.mat": "c29a910256812449aa6090031471a57440e2e7bc827bd2c822b0d3135485cc99",
+    "B0031.mat": "c47cb3a5ef47ef4de26fcc80c2173fec24a139f6c305852fccee603cd6c4bcec",
+    "B0032.mat": "bd146cad3a18f9e8d42d05014c90e7bcde7abc7ccc89bdd46e5655604c61bc0f",
+    "B0042.mat": "4c39701508278c7a4f14e8af299f2510403dca30f2627fcf30c0ad7dc9f33675",
+    "B0043.mat": "3e937018342628667a0b1cf30ce804aebed9a1d79577de372d5232ad4bf96034",
+    "B0044.mat": "e66d3620de32f134619eaf9692a41d2ab70fa3f8c49211c2b303261504974f30",
+    "B0046.mat": "fe62dffc7079f6131e591415c740f6863364b23e728fe2aa7286a9c749dcdebc",
+    "B0047.mat": "8089a9180cf353704642c457c844d83dd2e83aa2fc43fe4f7c05322f86fd0648",
+    "B0048.mat": "341219d38d8531e0a89ecaa18736b79e1547d22edea4a1d45357bb5bfeb7757d"
+  }
+}
