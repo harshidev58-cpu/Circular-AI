@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
@@ -40,7 +40,7 @@ export default function ScanPage() {
     return trimmed
   }
 
-  const handleSuccessfulScan = async (decodedText: string) => {
+  const handleSuccessfulScan = useCallback(async (decodedText: string) => {
     if (!isScanningRef.current) return
     isScanningRef.current = false
     setScannedResult(decodedText)
@@ -58,7 +58,7 @@ export default function ScanPage() {
     setTimeout(() => {
       router.push(`/passport?id=${encodeURIComponent(batteryId)}`)
     }, 700)
-  }
+  }, [router])
 
   useEffect(() => {
     let mounted = true
@@ -137,7 +137,7 @@ export default function ScanPage() {
           .catch(() => {})
       }
     }
-  }, [])
+  }, [handleSuccessfulScan])
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]

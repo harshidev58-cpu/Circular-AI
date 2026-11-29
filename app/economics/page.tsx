@@ -297,6 +297,57 @@ export default function EconomicsPage() {
             </div>
           </div>
         </div>
+
+        {/* Assumptions & Source / Needs Quote Table */}
+        <div className="bg-white rounded-3xl p-6 shadow-card border border-primary-100 overflow-x-auto">
+          <h2 className="text-lg font-semibold text-primary-900 mb-1">
+            Economics Assumptions &amp; Quote Status
+          </h2>
+          <p className="text-xs text-primary-500 mb-4">
+            Every constant is a placeholder assumption. Note that Failure Risk Penalty is linked to <code className="bg-primary-100 px-1 rounded">COST_CONFIG.C_UNSAFE</code> (10 &times; ₹25,000 baseline unit = ₹250,000).
+          </p>
+          <table className="w-full text-xs text-left">
+            <thead>
+              <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                <th className="py-2 pr-4">Parameter</th>
+                <th className="py-2 pr-4">Default Value</th>
+                <th className="py-2">Source / Needs Quote</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-primary-100">
+              <tr>
+                <td className="py-2 pr-4 font-medium">New Pack Price</td>
+                <td className="py-2 pr-4">₹{ECONOMICS_ASSUMPTIONS.newPackPricePerKwhInr.toLocaleString()} / kWh</td>
+                <td className="py-2 text-amber-800">Placeholder assumption — needs OEM pack quote</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium">Second-Life Resale Ratio</td>
+                <td className="py-2 pr-4">{(ECONOMICS_ASSUMPTIONS.secondLifePriceRatio * 100).toFixed(0)}% of new/kWh &times; SoH</td>
+                <td className="py-2 text-amber-800">Placeholder assumption — needs second-life buyer quote</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium">Second-Life Refurbishment Cost</td>
+                <td className="py-2 pr-4">₹{ECONOMICS_ASSUMPTIONS.secondLifeRefurbCostInr.toLocaleString()}</td>
+                <td className="py-2 text-amber-800">Placeholder assumption — needs refurbisher quote</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium">Module / BMS Repair Cost</td>
+                <td className="py-2 pr-4">₹{ECONOMICS_ASSUMPTIONS.repairCostInr.toLocaleString()}</td>
+                <td className="py-2 text-amber-800">Placeholder assumption — needs service-centre quote</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium">Recycling Recovery Value</td>
+                <td className="py-2 pr-4">₹{ECONOMICS_ASSUMPTIONS.recyclingRecoveryPerKwhInr.toLocaleString()} / kWh</td>
+                <td className="py-2 text-amber-800">Placeholder assumption — needs recycler recovery quote</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium">Failure Risk Penalty (unsafe reuse)</td>
+                <td className="py-2 pr-4">₹{ECONOMICS_ASSUMPTIONS.failureRiskCostInr.toLocaleString()}</td>
+                <td className="py-2 text-amber-800">Linked to C_UNSAFE=10 in decisionEngine.ts; needs insurance/safety quote</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </main>
     </div>
   )

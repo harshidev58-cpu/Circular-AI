@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test'
+
+const ALL_ROUTES = [
+  '/',
+  '/scan',
+  '/passport',
+  '/intelligence',
+  '/analysis',
+  '/validation',
+  '/economics',
+  '/roadmap',
+  '/about',
+  '/dashboard',
+  '/journey',
+  '/battery-journey',
+  '/energy',
+  '/marketplace',
+  '/logistics',
+  '/government',
+  '/command',
+  '/mission',
+]
+
+test.describe('Smoke tests across all routes', () => {
+  for (const route of ALL_ROUTES) {
+    test(`renders ${route} without console or page errors`, async ({ page }) => {
+      const consoleErrors: string[] = []
+      const pageErrors: string[] = []
+
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          consoleErrors.push(msg.text())
+        }
+      })
+      page.on('pageerror', (err) => {
+        pageErrors.push(err.message)
+      })
+
+      const response = await page.goto(route, { waitUntil: 'domcontentloaded' })
+      expect(response?.status()).toBeLessThan(400)
+      await page.waitForTimeout(400)
+
+      expect(consoleErrors, `Console errors on ${route}`).toEqual([])
+      expect(pageErrors, `Page errors on ${route}`).toEqual([])
+    })
+  }
+
+  test('key pages render expected domain content', async ({ page }) => {
+    await page.goto('/passport', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Battery Passport')).toBeVisible()
+    await expect(page.getByText(/Technical\/Safety Route/i)).toBeVisible()
+
+    await page.goto('/intelligence', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Live AI Reasoning')).toBeVisible()
+
+    await page.goto('/validation', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Empirical Validation on Public Battery Aging Data')).toBeVisible()
+    await expect(page.getByText(/0\.94%/).first()).toBeVisible()
+
+    await page.goto('/economics', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Lifecycle Economics & Break-Even Sensitivity')).toBeVisible()
+  })
+})

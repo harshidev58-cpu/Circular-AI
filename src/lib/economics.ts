@@ -6,7 +6,7 @@
  * market prices; all are documented in docs/ASSUMPTIONS.md.
  */
 
-import { type BatteryDecisionInput, decisionEngine } from './decisionEngine'
+import { type BatteryDecisionInput, COST_CONFIG, decisionEngine } from './decisionEngine'
 
 export interface EconomicsAssumptions {
   /** Placeholder new EV pack price (INR / kWh) */
@@ -28,15 +28,17 @@ export interface EconomicsAssumptions {
 /**
  * Placeholder assumption constants — NOT verified market prices.
  * Documented in docs/ASSUMPTIONS.md.
+ * Note: failureRiskCostInr is linked to COST_CONFIG.C_UNSAFE (10x the ₹25,000 baseline unit)
+ * so the economics failure penalty and decision-engine risk ratio stay consistent.
  */
 export const ECONOMICS_ASSUMPTIONS: EconomicsAssumptions = {
-  newPackPricePerKwhInr: 12000, // placeholder assumption
-  packCapacityKwh: 40, // placeholder assumption
-  secondLifePriceRatio: 0.42, // placeholder assumption (resale at 42% of new/kWh * SoH)
-  secondLifeRefurbCostInr: 25000, // placeholder assumption
-  repairCostInr: 35000, // placeholder assumption
-  recyclingRecoveryPerKwhInr: 2200, // placeholder assumption
-  failureRiskCostInr: 250000, // placeholder assumption
+  newPackPricePerKwhInr: 12000, // placeholder assumption — needs OEM quote
+  packCapacityKwh: 40, // placeholder assumption — needs fleet spec
+  secondLifePriceRatio: 0.42, // placeholder assumption — needs buyer quote
+  secondLifeRefurbCostInr: 25000, // placeholder assumption — needs refurbisher quote
+  repairCostInr: 35000, // placeholder assumption — needs service-centre quote
+  recyclingRecoveryPerKwhInr: 2200, // placeholder assumption — needs recycler quote
+  failureRiskCostInr: COST_CONFIG.C_UNSAFE * 25000, // linked to C_UNSAFE=10 (₹250,000)
 }
 
 export type EconomicRoute = 'CONTINUE_EV' | 'REPAIR' | 'SECOND_LIFE' | 'RECYCLE'

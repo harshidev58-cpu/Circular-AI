@@ -41,13 +41,13 @@ All numbers below are **no source: placeholder** values retained strictly for il
 
 All constants in `ECONOMICS_ASSUMPTIONS` are **placeholder assumptions** (not verified market prices):
 
-| Constant | Value | Status |
+| Constant | Value | Source / Needs Quote |
 |---|---|---|
-| `newPackPricePerKwhInr` | `₹12,000 / kWh` | Placeholder assumption |
-| `packCapacityKwh` | `40 kWh` | Placeholder assumption |
-| `secondLifePriceRatio` | `0.42` (42% of new/kWh × SoH) | Placeholder assumption |
-| `secondLifeRefurbCostInr` | `₹25,000` | Placeholder assumption |
-| `repairCostInr` | `₹35,000` | Placeholder assumption |
-| `recyclingRecoveryPerKwhInr` | `₹2,200 / kWh` | Placeholder assumption |
-| `failureRiskCostInr` | `₹250,000` | Placeholder assumption |
+| `newPackPricePerKwhInr` | `₹12,000 / kWh` | Placeholder assumption — needs OEM pack quote |
+| `packCapacityKwh` | `40 kWh` | Placeholder assumption — needs fleet pack spec |
+| `secondLifePriceRatio` | `0.42` (42% of new/kWh × SoH) | Placeholder assumption — needs second-life buyer quote |
+| `secondLifeRefurbCostInr` | `₹25,000` | Placeholder assumption — needs refurbisher quote |
+| `repairCostInr` | `₹35,000` | Placeholder assumption — needs service-centre quote |
+| `recyclingRecoveryPerKwhInr` | `₹2,200 / kWh` | Placeholder assumption — needs recycler recovery quote |
+| `failureRiskCostInr` | `₹250,000` (`COST_CONFIG.C_UNSAFE × ₹25,000`) | Linked to `C_UNSAFE = 10` in `decisionEngine.ts`; needs insurance/safety quote |
 

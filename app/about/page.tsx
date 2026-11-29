@@ -18,8 +18,8 @@ export default function AboutPage() {
       points: [
         "Pure rules engine (src/lib/decisionEngine.ts) evaluates multi-factor battery telemetry in real-time.",
         "Zero-compromise safety rule: Any safety flag (e.g., peak temperature ≥ 48°C or thermal runaway hazard) triggers immediate RECYCLE (never reuse).",
-        "Deterministic thresholds: SoH ≥ 80% → CONTINUE_EV; 70-80% with serviceable fault → REPAIR; 60-80% with no safety flags → SECOND_LIFE; < 60% → RECYCLE.",
-        "Full explainability: Every decision produces a computed certainty (Normal CDF of SoH margin / uncertainty), a TEST_REQUIRED gate when certainty < 80%, a demo RUL range, and audit-ready reasoning sentences.",
+        "Asymmetric expected-cost routing: models true SoH ~ Normal(estimate, sigma) and minimizes expected cost across RECYCLE, SECOND_LIFE/REPAIR, CONTINUE_EV, and TEST_REQUIRED (default C_UNSAFE=10, C_WASTE=1, C_TEST=0.5, all assumptions pending expert review).",
+        "Full explainability: Every decision produces true-level probabilities, expected cost per action, a demo RUL range, and audit-ready reasoning sentences. Empirical validation on NASA PCoE (636 cycles, 4 cells) is reported on /validation (0.94% unsafe rate, 28.46% TEST_REQUIRED).",
       ],
     },
     {
