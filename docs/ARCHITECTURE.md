@@ -21,5 +21,5 @@ flowchart LR
 - `src/lib/decisionEngine.ts`: Centralized `THRESHOLDS`, `COST_CONFIG` (`C_UNSAFE=10, C_WASTE=1, C_TEST=0.5`), `standardNormalCdf`, hard safety-first override, asymmetric expected-cost minimisation, `TEST_REQUIRED` gate, and demo RUL range.
 - `src/lib/economics.ts`: Placeholder INR valuation per route (with `failureRiskCostInr` linked to `COST_CONFIG.C_UNSAFE`), break-even `newPackPricePerKwhInr` solver, and safety-wins reconciliation.
 - `src/data/batteries.ts`: Six synthetic fleet archetypes (`IND-EVB-*`) for demonstration.
-- `validation/run.py`: Leakage-free Nested Leave-One-Battery-Out (LOBO) pipeline on NASA PCoE cells outputting `validation/results.json` (with `validation/results_v1.json` preserved as baseline).
+- `validation/run_v4.py` (and `validation/run.py`): Leakage-free Nested Leave-One-Battery-Out (LOBO) and Leave-One-Condition-Out pipelines on NASA PCoE cells outputting `validation/results_v4.json` (18 cells, 1,310 clean cycles; `results_v1.json`, `results.json`, and `results_v3.json` preserved).
 - `app/`: Next.js 14 App Router pages separating core implemented tools (`/`, `/scan`, `/passport`, `/intelligence`, `/analysis`, `/validation`, `/economics`, `/roadmap`, `/about`) from illustrative vision concepts.

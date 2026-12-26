@@ -10,7 +10,7 @@ CircularAI India is a student prototype for the SEVA FIRST / SFIC DTU Innovation
 |---|---|---|---|
 | Safety-first & asymmetric-cost engine | **Real (live TypeScript)** | `src/lib/decisionEngine.ts` | Hard safety gate, Normal(est, σ) expected-cost minimisation, demo RUL range |
 | Unit tests & E2E smoke tests | **Real (Vitest + Playwright)** | `src/lib/__tests__/`, `e2e/` | Boundary, monotonicity, safety-override, and route smoke checks |
-| Public dataset validation (v2) | **Real (Python + NASA PCoE)** | `validation/run.py`, `validation/results.json`, `/validation` | Nested LOBO across `B0005`, `B0006`, `B0007`, `B0018` (`636` cycles); `results_v1.json` preserved |
+| Public dataset validation (v4) | **Real (Python + NASA PCoE)** | `validation/run_v4.py`, `validation/results_v4.json`, `/validation` | Nested LOBO across 18 cells (`1,310` clean cycles, 4 regimes); `results_v1`/`v2`/`v3` preserved |
 | Economics sensitivity model | **Placeholder assumptions** | `src/lib/economics.ts`, `/economics` | Editable INR assumptions; `failureRiskCostInr` linked to `C_UNSAFE` |
 | Battery profiles & telemetry | **Simulated** | `src/data/batteries.ts` | 6 synthetic fleet archetypes (`IND-EVB-*`) |
 | Vision concept pages | **Illustrative concepts (not yet built)** | `/dashboard`, `/journey`, `/battery-journey`, `/energy`, `/marketplace`, `/logistics`, `/government`, `/command`, `/mission` | Grouped under *Vision (not yet built)* with persistent banner |
@@ -28,20 +28,19 @@ CircularAI India is a student prototype for the SEVA FIRST / SFIC DTU Innovation
 
 ## Validation Summary (NASA PCoE, Nested LOBO)
 
-Evaluated in `validation/run.py` on **4 NASA PCoE cells** (`B0005`, `B0006`, `B0007`, `B0018`, `636` discharge cycles) with **zero test leakage** (smoothing window, heteroscedastic $\sigma(\widehat{\text{SoH}})$, and `C_UNSAFE` ratio tuned strictly inside training folds):
+Evaluated in `validation/run_v4.py` on **18 NASA PCoE `18650 LiCoO2/NCA-class` cells** (`1,310` clean cycles across 4 operating regimes) with **zero test leakage** (causal rolling median window, heteroscedastic $\sigma(\widehat{\text{SoH}})$, and `C_UNSAFE` tuned strictly inside training cells):
 
-- **SoH Estimation**: MAE = `3.94` pts, RMSE = `4.29` pts (causal rolling median improves over raw Ridge MAE `4.40` pts).
-- **Calibration**: Empirical coverage `78.5%` (nominal `80%`) and `88.7%` (nominal `90%`).
-- **Routing Performance (v2, 4-cell 24 °C baseline, `636` cycles)**:
-  - **Unsafe rate**: `0.94%` (`6 / 636` cycles — down from `2.04%` / `13` in v1). **Zero unsafe errors are not guaranteed.**
-  - **`TEST_REQUIRED` deferral rate**: `28.46%` (`181 / 636` cycles — down from `46.07%` in v1).
-  - **Wasteful under-routing rate**: `6.13%` (`39 / 636` cycles — up from `1.73%` in v1 due to conservative asymmetry).
-  - **Decided agreement**: `90.11%` (overall exact agreement `64.47%`).
-- **Expanded Multi-Regime & Operating-Condition Runs (18 NASA PCoE `18650 LiCoO2/NCA-class` cells)**:
-  - `v3` Pooled (no operating-condition features, including 138 `<0.2 Ah` cutoff glitch cycles): SoH MAE `10.74` pts, `2.35%` unsafe (`34/1,448`), `79.28%` `TEST_REQUIRED`.
-  - `v4` Pooled (`validation/results_v4.json`, adding `ambient_temp_c` & `mean_current_a` and excluding the 138 `<0.2 Ah` glitch cycles): Ridge MAE **`3.84` pts** (RMSE `4.90`), **`0.23%` unsafe (`3/1,310`)**, `47.1%` `TEST_REQUIRED`, `81.5% / 91.3%` calibration, `3.05%` wasteful (up from `0.55%`).
-  - `v4` Leave-One-Condition-Out (unseen temperature/load regime): MAE `6.52` pts, `61.3% / 72.9%` calibration (under-covered), `0.53%` unsafe (`7/1,310`), `47.02%` `TEST_REQUIRED`.
-  - **Scope**: All 18 cells are NASA PCoE `LiCoO2/NCA-class` lab cells; **no multi-dataset or LFP validation is claimed** (`0` LFP cells on disk).
+- **Headline (`v4` `base_8 + op_cond`, Ridge)**:
+  - **SoH Estimation**: MAE = `3.84` pts, RMSE = `4.90` pts
+  - **Calibration**: Empirical coverage `81.5%` (nominal `80%`) and `91.3%` (nominal `90%`)
+  - **Routing**: Unsafe rate `0.23%` (`3 / 1,310` cycles — **zero unsafe errors are not guaranteed**), `TEST_REQUIRED` deferral `47.1%` (`617 / 1,310`), wasteful `3.05%` (`40 / 1,310`), decided agreement `93.8%`
+- **Where the improvement came from**:
+  - `v3` pooled (all `1,448` cycles, no operating conditions): MAE `10.74` pts, unsafe `2.35%` (`34 / 1,448`), deferral `79.28%`
+  - `v4` `base_8` (without the `138` artifact cycles): MAE `4.63` pts, unsafe `1.6%` (`21 / 1,310`), deferral `68.32%` — **most of the first improvement came from removing the 138 artifact cycles** (`B0042–B0044`, cycles `41–86`, `<0.2 Ah` at `4 °C / 4 A`, recovered at cycle `87`; decided after seeing the `v3` run; see `validation/EXCLUSIONS.md`)
+  - `v4` `base_8 + op_cond` (adding `ambient_temp_c` and `mean_current_a`): MAE `3.84` pts, unsafe `0.23%` (`3 / 1,310`), deferral `47.1%`
+- **Unseen-condition generalisation (Leave-One-Condition-Out)**:
+  - SoH MAE `6.52` pts (RMSE `8.25` pts), calibration **`61.3% / 72.9%`** (nominal `80% / 90%` — **uncertainty is overconfident on unseen conditions**), unsafe `0.53%` (`7 / 1,310`), deferral `47.02%` (`56.56%` with OOD check, which fires on `42.9%` of cycles).
+- **Scope**: All `18` cells are NASA PCoE `18650 LiCoO2/NCA-class` lab cells; **no multi-dataset or LFP validation is claimed** (`0` LFP cells on disk; see `validation/DATASETS.md`).
 
 ## Limitations
 

@@ -4,6 +4,10 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Cpu, Database, Landmark, CheckCircle, ArrowRight, ShieldCheck, AlertTriangle } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import rawV4 from '@/validation/results_v4.json'
+
+const v4 = rawV4 as Record<string, any>
+const v4Ridge = v4.pooled_nested_lobo.ridge
 
 export default function AboutPage() {
   const sections = [
@@ -17,9 +21,9 @@ export default function AboutPage() {
         "The decision engine running in this demo is pure, explainable, and executes deterministic rules live on every battery profile.",
       points: [
         "Pure rules engine (src/lib/decisionEngine.ts) evaluates multi-factor battery telemetry in real-time.",
-        "Zero-compromise safety rule: Any safety flag (e.g., peak temperature ≥ 48°C or thermal runaway hazard) triggers immediate RECYCLE (never reuse).",
+        "Zero-compromise safety rule: Any safety flag (e.g., peak temperature ≥ 48°C — assumption, pending expert review — or thermal runaway hazard) triggers immediate RECYCLE (never reuse).",
         "Asymmetric expected-cost routing: models true SoH ~ Normal(estimate, sigma) and minimizes expected cost across RECYCLE, SECOND_LIFE/REPAIR, CONTINUE_EV, and TEST_REQUIRED (default C_UNSAFE=10, C_WASTE=1, C_TEST=0.5, all assumptions pending expert review).",
-        "Full explainability: Every decision produces true-level probabilities, expected cost per action, a demo RUL range, and audit-ready reasoning sentences. Empirical validation on NASA PCoE (636 cycles, 4 cells) is reported on /validation (0.94% unsafe rate, 28.46% TEST_REQUIRED).",
+        `Full explainability: Every decision produces true-level probabilities, expected cost per action, a demo RUL range, and audit-ready reasoning sentences. Empirical validation on NASA PCoE (base_8 + op_cond: ${v4.dataset.cells} cells, ${v4.dataset.total_cycles.toLocaleString()} cycles) is reported on /validation (SoH MAE ${v4Ridge.soh_mae_pts} pts, ${v4Ridge.unsafe_pct}% unsafe rate [${v4Ridge.unsafe_count}/${v4Ridge.n}], ${v4Ridge.test_required_pct}% TEST_REQUIRED).`,
       ],
     },
     {

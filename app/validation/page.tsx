@@ -173,23 +173,23 @@ export default function ValidationPage() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium">Unsafe Error Rate</td>
-                    <td className="py-2 pr-4">2.04% (13 / 636)</td>
-                    <td className="py-2 pr-4">{results.decision_agreement.unsafe_pct}% ({results.decision_agreement.unsafe_count} / 636)</td>
-                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.unsafe_pct}% ({v3.pooled.decision_agreement.unsafe_count} / 1,448)</td>
+                    <td className="py-2 pr-4">{v1.decision_agreement.dangerous_error_pct}% ({v1.decision_agreement.dangerous_error_count} / {v1.dataset.total_discharge_cycles} RECYCLE&rarr;reuse)</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.unsafe_pct}% ({results.decision_agreement.unsafe_count} / {results.decision_agreement.n})</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.unsafe_pct}% ({v3.pooled.decision_agreement.unsafe_count} / {v3.pooled.total_cycles.toLocaleString()})</td>
                     <td className="py-2 text-xs text-primary-600">[{v3.pooled.bootstrap_95ci.unsafe_pct[0]}%, {v3.pooled.bootstrap_95ci.unsafe_pct[1]}%]</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium">TEST_REQUIRED Rate</td>
-                    <td className="py-2 pr-4">{v1.decision_agreement.test_required_pct}% (293 / 636)</td>
-                    <td className="py-2 pr-4">{results.decision_agreement.test_required_pct}% ({results.decision_agreement.test_required_count} / 636)</td>
-                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.test_required_pct}% ({v3.pooled.decision_agreement.test_required_count} / 1,448)</td>
+                    <td className="py-2 pr-4">{v1.decision_agreement.test_required_pct}% ({Math.round((v1.decision_agreement.test_required_pct / 100) * v1.dataset.total_discharge_cycles)} / {v1.dataset.total_discharge_cycles})</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.test_required_pct}% ({results.decision_agreement.test_required_count} / {results.decision_agreement.n})</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.test_required_pct}% ({v3.pooled.decision_agreement.test_required_count} / {v3.pooled.total_cycles.toLocaleString()})</td>
                     <td className="py-2 text-xs text-primary-600">[{v3.pooled.bootstrap_95ci.test_required_pct[0]}%, {v3.pooled.bootstrap_95ci.test_required_pct[1]}%]</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium">Wasteful Rate</td>
-                    <td className="py-2 pr-4">1.73% (11 / 636)</td>
-                    <td className="py-2 pr-4">{results.decision_agreement.wasteful_pct}% ({results.decision_agreement.wasteful_count} / 636)</td>
-                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.wasteful_pct}% ({v3.pooled.decision_agreement.wasteful_count} / 1,448)</td>
+                    <td className="py-2 pr-4 text-primary-500">— (not in v1 JSON; 1.73% in DIAGNOSIS.md)</td>
+                    <td className="py-2 pr-4">{results.decision_agreement.wasteful_pct}% ({results.decision_agreement.wasteful_count} / {results.decision_agreement.n})</td>
+                    <td className="py-2 pr-4 font-semibold">{v3.pooled.decision_agreement.wasteful_pct}% ({v3.pooled.decision_agreement.wasteful_count} / {v3.pooled.total_cycles.toLocaleString()})</td>
                     <td className="py-2 text-xs text-primary-600">—</td>
                   </tr>
                   <tr>
@@ -201,7 +201,7 @@ export default function ValidationPage() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium">Calibration (80% / 90%)</td>
-                    <td className="py-2 pr-4">86.9% / 98.1% (const σ)</td>
+                    <td className="py-2 pr-4 text-primary-500">— (not in v1 JSON; const σ ±{v1.decision_agreement.uncertainty_used_pts})</td>
                     <td className="py-2 pr-4">{results.calibration.cov80_pct}% / {results.calibration.cov90_pct}%</td>
                     <td className="py-2 pr-4 font-semibold">{v3.pooled.calibration.cov80_pct}% / {v3.pooled.calibration.cov90_pct}%</td>
                     <td className="py-2 text-xs text-primary-600">Heteroscedastic σ</td>
@@ -315,12 +315,15 @@ export default function ValidationPage() {
 
                 <div className="overflow-x-auto">
                   <h3 className="text-sm font-semibold text-primary-900 mb-2">Leave-One-Condition-Out &amp; OOD Firing Rate</h3>
+                  <p className="text-[11px] text-amber-800 mb-2">
+                    LOCO Overall: SoH MAE <strong>{v4.leave_one_condition_out.overall_no_ood.soh_mae_pts} pts</strong>, Calibration <strong>{v4.leave_one_condition_out.overall_no_ood.cov80_pct}% / {v4.leave_one_condition_out.overall_no_ood.cov90_pct}%</strong> (80%/90%), Unsafe <strong>{v4.leave_one_condition_out.overall_with_ood.unsafe_pct}% ({v4.leave_one_condition_out.overall_with_ood.unsafe_count}/{v4.leave_one_condition_out.overall_with_ood.n})</strong> — <strong>uncertainty is overconfident on unseen conditions</strong>.
+                  </p>
                   <table className="w-full text-xs text-left">
                     <thead>
                       <tr className="border-b border-primary-100 text-primary-500 uppercase">
                         <th className="py-2 pr-2">Held-Out Condition</th>
                         <th className="py-2 pr-2">MAE / RMSE</th>
-                        <th className="py-2 pr-2">Cov 80%</th>
+                        <th className="py-2 pr-2">Cov 80% / 90%</th>
                         <th className="py-2 pr-2">OOD Fired</th>
                         <th className="py-2 pr-2">Unsafe</th>
                         <th className="py-2">TEST_REQ (OOD)</th>
@@ -331,22 +334,71 @@ export default function ValidationPage() {
                         <tr key={cond}>
                           <td className="py-2 pr-2 font-semibold">{cond}</td>
                           <td className="py-2 pr-2">{c.no_ood.soh_mae_pts} / {c.no_ood.soh_rmse_pts}</td>
-                          <td className="py-2 pr-2">{c.no_ood.cov80_pct}%</td>
+                          <td className="py-2 pr-2">{c.no_ood.cov80_pct}% / {c.no_ood.cov90_pct}%</td>
                           <td className="py-2 pr-2">{c.with_ood.ood_fired_pct}%</td>
                           <td className="py-2 pr-2">{c.with_ood.unsafe_pct}% ({c.with_ood.unsafe_count})</td>
                           <td className="py-2">{c.no_ood.test_required_pct}% &rarr; {c.with_ood.test_required_pct}%</td>
                         </tr>
                       ))}
                       <tr className="bg-primary-50 font-semibold">
-                        <td className="py-2 pr-2">LOCO Overall (1,310 cyc)</td>
+                        <td className="py-2 pr-2">LOCO Overall ({v4.leave_one_condition_out.overall_no_ood.n.toLocaleString()} cyc)</td>
                         <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_no_ood.soh_mae_pts} / {v4.leave_one_condition_out.overall_no_ood.soh_rmse_pts}</td>
-                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_no_ood.cov80_pct}%</td>
+                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_no_ood.cov80_pct}% / {v4.leave_one_condition_out.overall_no_ood.cov90_pct}%</td>
                         <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_with_ood.ood_fired_pct}%</td>
-                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_with_ood.unsafe_pct}% ({v4.leave_one_condition_out.overall_with_ood.unsafe_count})</td>
+                        <td className="py-2 pr-2">{v4.leave_one_condition_out.overall_with_ood.unsafe_pct}% ({v4.leave_one_condition_out.overall_with_ood.unsafe_count}/{v4.leave_one_condition_out.overall_with_ood.n})</td>
                         <td className="py-2">{v4.leave_one_condition_out.overall_no_ood.test_required_pct}% &rarr; {v4.leave_one_condition_out.overall_with_ood.test_required_pct}%</td>
                       </tr>
                     </tbody>
                   </table>
+                </div>
+              </div>
+
+              {/* Where the improvement came from + 138-cycle exclusion disclosure */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="overflow-x-auto">
+                  <h3 className="text-sm font-semibold text-primary-900 mb-1">Where the Improvement Came From</h3>
+                  <p className="text-[11px] text-primary-600 mb-2">
+                    Most of the first MAE reduction came from removing the {v4.dataset.excluded_glitch_cycles} artifact cycles, not from model changes.
+                  </p>
+                  <table className="w-full text-xs text-left">
+                    <thead>
+                      <tr className="border-b border-primary-100 text-primary-500 uppercase">
+                        <th className="py-2 pr-3">Stage</th>
+                        <th className="py-2 pr-3">Cycles</th>
+                        <th className="py-2 pr-3">SoH MAE</th>
+                        <th className="py-2">Unsafe</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-primary-100">
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">v3 Pooled (all cycles, no op_cond)</td>
+                        <td className="py-2 pr-3">{v3.pooled.total_cycles.toLocaleString()}</td>
+                        <td className="py-2 pr-3">{v3.pooled.metrics.soh_mae_pts} pts</td>
+                        <td className="py-2">{v3.pooled.decision_agreement.unsafe_pct}% ({v3.pooled.decision_agreement.unsafe_count})</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2 pr-3 font-medium">v4 base_8 (without {v4.dataset.excluded_glitch_cycles} artifact cycles)</td>
+                        <td className="py-2 pr-3">{v4.feature_ablation.base_8.n.toLocaleString()}</td>
+                        <td className="py-2 pr-3">{v4.feature_ablation.base_8.soh_mae_pts} pts</td>
+                        <td className="py-2">{v4.feature_ablation.base_8.unsafe_pct}% ({v4.feature_ablation.base_8.unsafe_count})</td>
+                      </tr>
+                      <tr className="bg-primary-50 font-semibold">
+                        <td className="py-2 pr-3">v4 base_8 + op_cond (ambient temp &amp; current)</td>
+                        <td className="py-2 pr-3">{v4.pooled_nested_lobo.ridge.n.toLocaleString()}</td>
+                        <td className="py-2 pr-3">{v4.pooled_nested_lobo.ridge.soh_mae_pts} pts</td>
+                        <td className="py-2">{v4.pooled_nested_lobo.ridge.unsafe_pct}% ({v4.pooled_nested_lobo.ridge.unsafe_count})</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                  <h3 className="text-sm font-semibold text-amber-900 mb-1.5">
+                    Disclosure: {v4.dataset.excluded_glitch_cycles} Excluded Cycles
+                  </h3>
+                  <p className="text-xs text-amber-900/90 leading-relaxed">
+                    Between <code>run_v3</code> ({v3.pooled.total_cycles.toLocaleString()} cycles) and <code>run_v4</code> ({v4.dataset.total_cycles.toLocaleString()} cycles), {v4.dataset.excluded_glitch_cycles} cycles were excluded: cells <code>B0042–B0044</code>, cycles 41–86, where measured capacity dropped to &lt;0.2 Ah under 4 °C / 4 A and then recovered at cycle 87 under 1 A. This exclusion was decided <strong>after seeing the first full run (v3)</strong>. Full per-cycle log: <code className="bg-amber-100 px-1 rounded">validation/EXCLUSIONS.md</code>.
+                  </p>
                 </div>
               </div>
 
@@ -412,7 +464,7 @@ export default function ValidationPage() {
               <div className="bg-sky-50 border border-sky-200 rounded-2xl p-5">
                 <h3 className="text-sm font-semibold text-sky-900 mb-1.5">What This Means in Plain Language</h3>
                 <p className="text-xs text-sky-900/90 leading-relaxed">
-                  When the model knows the battery&apos;s operating temperature and discharge current (and excludes obvious sensor/cutoff glitches), a simple linear Ridge model estimates SoH within <strong>{v4.pooled_nested_lobo.ridge.soh_mae_pts} percentage points</strong> across all 18 cells, keeps unsafe routing down to <strong>{v4.pooled_nested_lobo.ridge.unsafe_pct}%</strong> ({v4.pooled_nested_lobo.ridge.unsafe_count} of 1,310 cycles), and calibrates uncertainty right on target ({v4.pooled_nested_lobo.ridge.cov80_pct}% for nominal 80%). Adding voltage spread (<code>v_std</code>) helps further (MAE 3.76, unsafe 0.08%), whereas noisy NASA impedance (<code>Re, Rct</code>) hurts MAE (4.27). When tested on a <em>brand-new temperature or load profile</em> (Leave-One-Condition-Out), error rises to {v4.leave_one_condition_out.overall_no_ood.soh_mae_pts} pts and uncertainty intervals under-cover ({v4.leave_one_condition_out.overall_no_ood.cov80_pct}% vs. 80% nominal); the out-of-distribution (OOD) check fires on {v4.leave_one_condition_out.overall_with_ood.ood_fired_pct}% of cycles (100% on unseen 4 °C and 43 °C) to force physical testing.
+                  When the model knows the battery&apos;s operating temperature and discharge current (and excludes the {v4.dataset.excluded_glitch_cycles} immediate-cutoff glitch cycles), a simple linear Ridge model estimates SoH within <strong>{v4.pooled_nested_lobo.ridge.soh_mae_pts} percentage points</strong> across all {v4.dataset.cells} cells ({v4.dataset.total_cycles.toLocaleString()} cycles), keeps unsafe routing at <strong>{v4.pooled_nested_lobo.ridge.unsafe_pct}%</strong> ({v4.pooled_nested_lobo.ridge.unsafe_count} of {v4.pooled_nested_lobo.ridge.n.toLocaleString()} cycles), and calibrates uncertainty right on target ({v4.pooled_nested_lobo.ridge.cov80_pct}% for nominal 80%). Adding voltage spread (<code>v_std</code>) gives MAE {v4.feature_ablation['op_cond + v_std'].soh_mae_pts} and unsafe {v4.feature_ablation['op_cond + v_std'].unsafe_pct}%, whereas noisy NASA impedance (<code>Re, Rct</code>) worsens MAE to {v4.feature_ablation['op_cond + impedance (Re, Rct)'].soh_mae_pts}. When tested on a <em>brand-new temperature or load profile</em> (Leave-One-Condition-Out), error rises to {v4.leave_one_condition_out.overall_no_ood.soh_mae_pts} pts and uncertainty intervals are overconfident ({v4.leave_one_condition_out.overall_no_ood.cov80_pct}% / {v4.leave_one_condition_out.overall_no_ood.cov90_pct}% vs. 80% / 90% nominal); the out-of-distribution (OOD) check fires on {v4.leave_one_condition_out.overall_with_ood.ood_fired_pct}% of cycles to force physical testing.
                 </p>
               </div>
             </div>
