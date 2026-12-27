@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Battery, ChevronDown, Menu, X } from 'lucide-react'
+import { useLanguage } from '@/components/LanguageContext'
 
 const coreNavItems = [
   { href: '/demo', label: 'Demo' },
@@ -31,6 +32,7 @@ const conceptNavItems = [
 
 export default function Navbar() {
   const pathname = usePathname()
+  const { lang, setLang } = useLanguage()
   const [conceptOpen, setConceptOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -108,10 +110,56 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+
+            {/* Language Toggle */}
+            <div
+              role="group"
+              aria-label="Language selector"
+              className="ml-2 inline-flex items-center bg-[#2B2B2B] border border-white/10 rounded-lg p-0.5 text-xs"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2 py-1 rounded-md font-semibold transition-smooth ${
+                  lang === 'en' ? 'bg-[#F28C1E] text-[#1B1B1B]' : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('hi')}
+                className={`px-2 py-1 rounded-md font-semibold transition-smooth ${
+                  lang === 'hi' ? 'bg-[#F28C1E] text-[#1B1B1B]' : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                हिन्दी
+              </button>
+            </div>
           </div>
 
           {/* Mobile Menu Toggle */}
-          <div className="lg:hidden">
+          <div className="lg:hidden flex items-center space-x-2">
+            <div className="inline-flex items-center bg-[#2B2B2B] border border-white/10 rounded-lg p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2 py-0.5 rounded font-semibold ${
+                  lang === 'en' ? 'bg-[#F28C1E] text-[#1B1B1B]' : 'text-neutral-300'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('hi')}
+                className={`px-2 py-0.5 rounded font-semibold ${
+                  lang === 'hi' ? 'bg-[#F28C1E] text-[#1B1B1B]' : 'text-neutral-300'
+                }`}
+              >
+                हिन्दी
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}

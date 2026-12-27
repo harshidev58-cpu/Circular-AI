@@ -54,7 +54,8 @@ test.describe('Smoke tests across all routes', () => {
 
     await page.goto('/passport', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('Battery Passport')).toBeVisible()
-    await expect(page.getByText(/Technical\/Safety Route/i)).toBeVisible()
+    await expect(page.getByText(/In plain words/i)).toBeVisible()
+    await expect(page.getByText(/Technical details/i)).toBeVisible()
 
     await page.goto('/intelligence', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('Live AI Reasoning')).toBeVisible()

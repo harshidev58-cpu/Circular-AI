@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { QRCodeSVG } from 'qrcode.react'
 import { ArrowRight, ChevronDown, ChevronUp, Mic } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import { useLanguage } from '@/components/LanguageContext'
+import { UI_STRINGS } from '@/src/lib/i18n'
 import { simulatedBatteries } from '@/src/data/batteries'
 import { decisionEngine, type BatteryDecisionInput, type LifecycleDecision } from '@/src/lib/decisionEngine'
 
@@ -27,6 +29,8 @@ const BORDERLINE_INPUT: BatteryDecisionInput = {
 }
 
 export default function DemoPage() {
+  const { lang } = useLanguage()
+  const t = UI_STRINGS[lang]
   const [origin, setOrigin] = useState('')
   const [showTips, setShowTips] = useState(false)
 
@@ -84,6 +88,20 @@ export default function DemoPage() {
             <span>Presenter tips (90s script)</span>
             {showTips ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
+        </div>
+
+        {/* 3-step How to read this strip */}
+        <div className="mb-6 bg-[#2B2B2B] rounded-2xl border border-white/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="font-bold uppercase tracking-wider text-[#F28C1E]">
+            {t.demoHowToRead.title}
+          </span>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-6 font-semibold text-neutral-200">
+            <span>{t.demoHowToRead.step1}</span>
+            <span className="text-neutral-500">&rarr;</span>
+            <span>{t.demoHowToRead.step2}</span>
+            <span className="text-neutral-500">&rarr;</span>
+            <span>{t.demoHowToRead.step3}</span>
+          </div>
         </div>
 
         {showTips && (

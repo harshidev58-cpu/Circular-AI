@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle,
+  ChevronDown,
   Printer,
   RotateCw,
   Scan,
@@ -17,6 +18,9 @@ import {
   Wrench,
 } from 'lucide-react'
 import Navbar from '@/components/Navbar'
+import InfoTooltip from '@/components/InfoTooltip'
+import { useLanguage } from '@/components/LanguageContext'
+import { buildPlainWords, UI_STRINGS } from '@/src/lib/i18n'
 import { simulatedBatteries, getBatteryById } from '@/src/data/batteries'
 import {
   decisionEngine,
@@ -28,36 +32,33 @@ import { evaluateEconomics } from '@/src/lib/economics'
 
 const VERDICT_BANNER: Record<
   LifecycleDecision,
-  { label: string; bg: string; icon: typeof CheckCircle }
+  { bg: string; icon: typeof CheckCircle }
 > = {
   CONTINUE_EV: {
-    label: 'CONTINUE_EV — Continue Automotive Service',
     bg: 'bg-emerald-600 text-white border-emerald-400/50',
     icon: CheckCircle,
   },
   SECOND_LIFE: {
-    label: 'SECOND_LIFE — Stationary Storage Candidate',
     bg: 'bg-teal-600 text-white border-teal-400/50',
     icon: RotateCw,
   },
   REPAIR: {
-    label: 'REPAIR — Service & Reassess',
     bg: 'bg-amber-600 text-white border-amber-400/50',
     icon: Wrench,
   },
   RECYCLE: {
-    label: 'RECYCLE — Mandatory Recovery (Zero Reuse)',
     bg: 'bg-rose-600 text-white border-rose-400/50',
     icon: ShieldAlert,
   },
   TEST_REQUIRED: {
-    label: 'TEST_REQUIRED — Physical Capacity Test Needed',
     bg: 'bg-sky-600 text-white border-sky-400/50',
     icon: AlertTriangle,
   },
 }
 
 function PassportContent() {
+  const { lang } = useLanguage()
+  const t = UI_STRINGS[lang]
   const searchParams = useSearchParams()
   const [selectedId, setSelectedId] = useState('IND-EVB-2045')
   const [origin, setOrigin] = useState('')
@@ -93,6 +94,23 @@ function PassportContent() {
   const banner = VERDICT_BANNER[evaluation.decision]
   const BannerIcon = banner.icon
 
+  const [sohLow, sohHigh] = evaluation.sohInterval
+  const t60 = THRESHOLDS.DEFAULT.secondLifeMinSoh
+  const t70 = THRESHOLDS.DEFAULT.repairMinSoh
+  const t80 = THRESHOLDS.DEFAULT.continueEvMinSoh
+
+  const plainWords = buildPlainWords(
+    {
+      decision: evaluation.decision,
+      soh: effectiveInput.soh,
+      sohLow,
+      sohHigh,
+      rulMonths: evaluation.estimatedRulMonths,
+      triggeredSafetySignal: evaluation.triggeredSafetySignal,
+    },
+    lang
+  )
+
   const qrUrl = `${origin}/passport?id=${encodeURIComponent(baseBattery.id)}${
     sohOverride ? `&soh=${encodeURIComponent(sohOverride)}` : ''
   }${tierOverride ? `&tier=${encodeURIComponent(tierOverride)}` : ''}`
@@ -127,11 +145,6 @@ function PassportContent() {
     `)
     printWindow.document.close()
   }
-
-  const [sohLow, sohHigh] = evaluation.sohInterval
-  const t60 = THRESHOLDS.DEFAULT.secondLifeMinSoh
-  const t70 = THRESHOLDS.DEFAULT.repairMinSoh
-  const t80 = THRESHOLDS.DEFAULT.continueEvMinSoh
 
   return (
     <div className="min-h-screen bg-[#1B1B1B] text-neutral-100">
@@ -173,17 +186,28 @@ function PassportContent() {
           </div>
         </div>
 
-        {/* Big Verdict Banner */}
-        <div className={`rounded-2xl border p-6 shadow-card ${banner.bg}`}>
+        {/* IN PLAIN WORDS CARD (Very Top) */}
+        <section
+          aria-label={t.inPlainWordsTitle}
+          className={`rounded-2xl border p-6 shadow-card ${banner.bg}`}
+        >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-start space-x-3.5">
-              <BannerIcon className="w-8 h-8 flex-shrink-0 mt-0.5" />
+            <div className="flex items-start space-x-4">
+              <div className="w-12 h-12 rounded-xl bg-black/25 flex items-center justify-center flex-shrink-0">
+                <BannerIcon className="w-7 h-7" />
+              </div>
               <div>
-                <p className="text-xs uppercase tracking-wider font-bold opacity-85">
-                  Safety-Gated Verdict • {baseBattery.id} ({effectiveInput.dataTier})
+                <p className="text-[11px] uppercase tracking-wider font-bold opacity-85">
+                  {t.inPlainWordsTitle} • {baseBattery.id}
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold mt-0.5">{banner.label}</h2>
-                <p className="text-sm opacity-95 mt-1">{evaluation.reasons[0]}</p>
+                <h2 className="text-2xl sm:text-3xl font-extrabold mt-0.5">
+                  {plainWords.headline}
+                </h2>
+                <div className="mt-2.5 space-y-1 text-sm opacity-95">
+                  <p>{plainWords.whatToDo}</p>
+                  <p>{plainWords.why}</p>
+                  <p>{plainWords.whatNext}</p>
+                </div>
               </div>
             </div>
 
@@ -202,75 +226,66 @@ function PassportContent() {
               )}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Core Telemetry + Certainty + QR */}
+        {/* Simple Health Meter + QR Code */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* SoH Interval Bar + Threshold Ticks */}
           <div className="lg:col-span-2 bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-neutral-400 uppercase font-semibold">
-                  State of Health (SoH ± Uncertainty)
+                <p className="text-xs text-neutral-400 uppercase font-semibold flex items-center">
+                  <span>{t.healthMeterTitle}</span>
+                  <InfoTooltip label={t.tooltips.soh.label} text={t.tooltips.soh.text} />
                 </p>
                 <p className="text-3xl font-extrabold text-white mt-1">
-                  {effectiveInput.soh}%{' '}
+                  {t.outOf100(effectiveInput.soh)}{' '}
                   <span className="text-base font-semibold text-[#F28C1E]">
-                    ± {evaluation.sohUncertaintyPts} pts
+                    (± {evaluation.sohUncertaintyPts} pts)
                   </span>
-                </p>
-                <p className="text-xs text-neutral-400 mt-0.5">
-                  Interval [{sohLow}% – {sohHigh}%] under {evaluation.dataTier} tier
                 </p>
               </div>
 
-              {/* Certainty Gauge */}
-              <div className="flex items-center space-x-4 bg-[#1B1B1B] px-4 py-3 rounded-xl border border-white/10">
-                <div className="relative w-14 h-14">
-                  <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="15.5"
-                      fill="none"
-                      stroke="#3f3f46"
-                      strokeWidth="3.5"
-                    />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="15.5"
-                      fill="none"
-                      stroke="#F28C1E"
-                      strokeWidth="3.5"
-                      strokeDasharray={`${(evaluation.certainty / 100) * 97.4} 97.4`}
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white">
-                    {evaluation.certainty}%
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-white">Certainty Gauge</p>
-                  <p className="text-[11px] text-neutral-400">
-                    P(true level = {evaluation.provisionalDecision})
-                  </p>
-                </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[#1B1B1B] border border-white/10 text-neutral-200">
+                  {t.tooltips.safetyGate.label}
+                  <InfoTooltip
+                    label={t.tooltips.safetyGate.label}
+                    text={t.tooltips.safetyGate.text}
+                  />
+                </span>
+                <span className="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[#1B1B1B] border border-white/10 text-neutral-200">
+                  {t.tooltips.testRequired.label}
+                  <InfoTooltip
+                    label={t.tooltips.testRequired.label}
+                    text={t.tooltips.testRequired.text}
+                  />
+                </span>
+                <span className="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[#1B1B1B] border border-white/10 text-neutral-200">
+                  {t.tooltips.rul.label}: {evaluation.estimatedRulMonths} mo
+                  <InfoTooltip label={t.tooltips.rul.label} text={t.tooltips.rul.text} />
+                </span>
               </div>
             </div>
 
-            {/* SoH Range Bar with 60 / 70 / 80 Threshold Ticks */}
+            {/* 3-Zone Health Meter */}
             <div>
-              <div className="flex justify-between text-[11px] text-neutral-400 mb-1.5">
-                <span>0%</span>
-                <span>Threshold Ticks: 60% / 70% / 80%</span>
-                <span>100%</span>
-              </div>
-              <div className="relative h-6 bg-[#1B1B1B] rounded-xl border border-white/10 overflow-hidden">
-                {/* Uncertainty interval highlight */}
+              <div className="relative h-7 bg-[#1B1B1B] rounded-xl border border-white/10 overflow-hidden flex">
                 <div
-                  className="absolute top-0 bottom-0 bg-[#F28C1E]/35 border-x border-[#F28C1E]"
+                  className="bg-rose-500/25 border-r border-white/40 h-full"
+                  style={{ width: `${t60}%` }}
+                />
+                <div
+                  className="bg-teal-500/25 border-r border-white/40 h-full"
+                  style={{ width: `${t80 - t60}%` }}
+                />
+                <div
+                  className="bg-emerald-500/25 h-full"
+                  style={{ width: `${100 - t80}%` }}
+                />
+
+                {/* Uncertainty interval overlay */}
+                <div
+                  className="absolute top-0 bottom-0 bg-[#F28C1E]/40 border-x border-[#F28C1E]"
                   style={{ left: `${sohLow}%`, width: `${Math.max(1, sohHigh - sohLow)}%` }}
                 />
                 {/* Point estimate marker */}
@@ -278,26 +293,17 @@ function PassportContent() {
                   className="absolute top-0 bottom-0 w-1 bg-[#F28C1E]"
                   style={{ left: `${effectiveInput.soh}%` }}
                 />
-                {/* 60 / 70 / 80 ticks */}
-                {[t60, t70, t80].map((tick) => (
-                  <div
-                    key={tick}
-                    className="absolute top-0 bottom-0 w-px bg-white/60"
-                    style={{ left: `${tick}%` }}
-                    title={`${tick}% threshold`}
-                  />
-                ))}
+                {/* 70% tick */}
+                <div
+                  className="absolute top-0 bottom-0 w-px bg-white/40"
+                  style={{ left: `${t70}%` }}
+                />
               </div>
-              <div className="relative h-5 text-[10px] text-neutral-400 mt-1">
-                <span className="absolute -translate-x-1/2" style={{ left: `${t60}%` }}>
-                  {t60}%
-                </span>
-                <span className="absolute -translate-x-1/2" style={{ left: `${t70}%` }}>
-                  {t70}%
-                </span>
-                <span className="absolute -translate-x-1/2" style={{ left: `${t80}%` }}>
-                  {t80}%
-                </span>
+
+              <div className="grid grid-cols-3 gap-2 mt-2 text-[11px] font-semibold">
+                <span className="text-rose-300">{t.zones.recycle(t60)}</span>
+                <span className="text-teal-300 text-center">{t.zones.reuseElsewhere(t60, t80)}</span>
+                <span className="text-emerald-300 text-right">{t.zones.keepInCar(t80)}</span>
               </div>
             </div>
 
@@ -318,10 +324,8 @@ function PassportContent() {
                 </p>
               </div>
               <div className="bg-[#1B1B1B] rounded-xl p-3 border border-white/10">
-                <p className="text-neutral-400">RUL (demo est.)</p>
-                <p className="font-bold text-white mt-0.5">
-                  {evaluation.estimatedRulMonths} mo ({evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]})
-                </p>
+                <p className="text-neutral-400">Data Tier</p>
+                <p className="font-bold text-white mt-0.5">{evaluation.dataTier}</p>
               </div>
             </div>
           </div>
@@ -349,71 +353,111 @@ function PassportContent() {
           </div>
         </div>
 
-        {/* Why This Route + Link to Reasoning + Economics Comparison */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                <Activity className="w-4 h-4 text-[#F28C1E]" />
-                <h3 className="text-lg font-extrabold text-white">Why this route</h3>
-              </div>
-              <Link
-                href={`/intelligence?id=${encodeURIComponent(baseBattery.id)}`}
-                className="text-xs font-bold text-[#F28C1E] hover:underline inline-flex items-center space-x-1"
-              >
-                <span>Open full reasoning</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+        {/* Collapsed Technical Details */}
+        <details className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 group">
+          <summary className="cursor-pointer list-none flex items-center justify-between font-heading font-extrabold text-base text-white">
+            <span className="flex items-center space-x-2">
+              <Activity className="w-4 h-4 text-[#F28C1E]" />
+              <span>{t.technicalDetails}</span>
+            </span>
+            <ChevronDown className="w-4 h-4 text-[#F28C1E] group-open:rotate-180 transition-transform" />
+          </summary>
 
-            <ul className="space-y-2.5 text-xs text-neutral-200">
-              {evaluation.reasons.map((r, idx) => (
-                <li
-                  key={idx}
-                  className="p-3 rounded-xl bg-[#1B1B1B] border border-white/10 leading-relaxed"
-                >
-                  {r}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#F28C1E] mb-1">
-                Technical/Safety Route vs. Economic Best Route
-              </p>
-              <p className="text-xs text-neutral-400 mb-4">
-                Placeholder INR assumptions (safety always overrides economics).
-              </p>
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="bg-[#1B1B1B] rounded-xl p-4 border border-white/10">
-                  <p className="text-[11px] text-neutral-400">Technical / Safety</p>
-                  <p className="text-lg font-extrabold text-white mt-0.5">{evaluation.decision}</p>
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              {/* Certainty Gauge Detail */}
+              <div className="flex items-center space-x-4 bg-[#1B1B1B] px-4 py-3 rounded-xl border border-white/10">
+                <div className="relative w-14 h-14">
+                  <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
+                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="#3f3f46" strokeWidth="3.5" />
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15.5"
+                      fill="none"
+                      stroke="#F28C1E"
+                      strokeWidth="3.5"
+                      strokeDasharray={`${(evaluation.certainty / 100) * 97.4} 97.4`}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white">
+                    {evaluation.certainty}%
+                  </span>
                 </div>
-                <div className="bg-[#1B1B1B] rounded-xl p-4 border border-white/10">
-                  <p className="text-[11px] text-neutral-400">Economic Best (placeholder)</p>
-                  <p className="text-lg font-extrabold text-[#F28C1E] mt-0.5">
-                    {economics.economicBestRoute}
+                <div>
+                  <p className="text-xs font-semibold text-white flex items-center">
+                    <span>{t.tooltips.certainty.label}</span>
+                    <InfoTooltip
+                      label={t.tooltips.certainty.label}
+                      text={t.tooltips.certainty.text}
+                    />
+                  </p>
+                  <p className="text-[11px] text-neutral-400">
+                    P(true level = {evaluation.provisionalDecision}) • Verdict code: {evaluation.decision}
                   </p>
                 </div>
               </div>
-              {economics.differsFromTechnical && (
-                <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
-                  {economics.explanation}
-                </p>
-              )}
+
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-extrabold text-white">Engine Trace &amp; Probabilities</h3>
+                <Link
+                  href={`/intelligence?id=${encodeURIComponent(baseBattery.id)}`}
+                  className="text-xs font-bold text-[#F28C1E] hover:underline inline-flex items-center space-x-1"
+                >
+                  <span>Open full reasoning</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+              <ul className="space-y-2 text-xs text-neutral-200">
+                {evaluation.reasons.map((r, idx) => (
+                  <li
+                    key={idx}
+                    className="p-3 rounded-xl bg-[#1B1B1B] border border-white/10 leading-relaxed"
+                  >
+                    {r}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <Link
-              href="/economics"
-              className="mt-4 text-xs font-bold text-[#F28C1E] hover:underline inline-flex items-center space-x-1"
-            >
-              <span>Open Economics Sensitivity</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="bg-[#1B1B1B] rounded-xl border border-white/10 p-5 flex flex-col justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#F28C1E] mb-1">
+                  Technical/Safety Route vs. Economic Best Route
+                </p>
+                <p className="text-xs text-neutral-400 mb-4">
+                  Placeholder INR assumptions (safety always overrides economics).
+                </p>
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="bg-[#2B2B2B] rounded-xl p-4 border border-white/10">
+                    <p className="text-[11px] text-neutral-400">Technical / Safety</p>
+                    <p className="text-lg font-extrabold text-white mt-0.5">{evaluation.decision}</p>
+                  </div>
+                  <div className="bg-[#2B2B2B] rounded-xl p-4 border border-white/10">
+                    <p className="text-[11px] text-neutral-400">Economic Best (placeholder)</p>
+                    <p className="text-lg font-extrabold text-[#F28C1E] mt-0.5">
+                      {economics.economicBestRoute}
+                    </p>
+                  </div>
+                </div>
+                {economics.differsFromTechnical && (
+                  <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                    {economics.explanation}
+                  </p>
+                )}
+              </div>
+
+              <Link
+                href="/economics"
+                className="mt-4 text-xs font-bold text-[#F28C1E] hover:underline inline-flex items-center space-x-1"
+              >
+                <span>Open Economics Sensitivity</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
-        </div>
+        </details>
       </main>
     </div>
   )

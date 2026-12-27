@@ -2,6 +2,7 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { Inter, Montserrat } from 'next/font/google'
 import PrototypeBanner from '@/components/PrototypeBanner'
+import { LanguageProvider } from '@/components/LanguageContext'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -30,8 +31,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
       <body className="bg-[#1B1B1B] text-neutral-100 font-sans antialiased">
-        <PrototypeBanner />
-        {children}
+        <LanguageProvider>
+          <PrototypeBanner />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   )
