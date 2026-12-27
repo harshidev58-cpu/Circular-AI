@@ -1,59 +1,101 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { useState, Suspense, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { QRCodeSVG } from 'qrcode.react'
 import {
-  Search,
   Activity,
-  AlertCircle,
   AlertTriangle,
-  TrendingUp,
-  Zap,
-  ShieldAlert,
+  ArrowRight,
   CheckCircle,
-  RotateCw,
-  Wrench,
-  QrCode,
   Printer,
+  RotateCw,
   Scan,
+  ShieldAlert,
+  ShieldCheck,
+  Wrench,
 } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import { simulatedBatteries, getBatteryById } from '@/src/data/batteries'
-import { decisionEngine } from '@/src/lib/decisionEngine'
+import {
+  decisionEngine,
+  THRESHOLDS,
+  type DataTier,
+  type LifecycleDecision,
+} from '@/src/lib/decisionEngine'
 import { evaluateEconomics } from '@/src/lib/economics'
+
+const VERDICT_BANNER: Record<
+  LifecycleDecision,
+  { label: string; bg: string; icon: typeof CheckCircle }
+> = {
+  CONTINUE_EV: {
+    label: 'CONTINUE_EV — Continue Automotive Service',
+    bg: 'bg-emerald-600 text-white border-emerald-400/50',
+    icon: CheckCircle,
+  },
+  SECOND_LIFE: {
+    label: 'SECOND_LIFE — Stationary Storage Candidate',
+    bg: 'bg-teal-600 text-white border-teal-400/50',
+    icon: RotateCw,
+  },
+  REPAIR: {
+    label: 'REPAIR — Service & Reassess',
+    bg: 'bg-amber-600 text-white border-amber-400/50',
+    icon: Wrench,
+  },
+  RECYCLE: {
+    label: 'RECYCLE — Mandatory Recovery (Zero Reuse)',
+    bg: 'bg-rose-600 text-white border-rose-400/50',
+    icon: ShieldAlert,
+  },
+  TEST_REQUIRED: {
+    label: 'TEST_REQUIRED — Physical Capacity Test Needed',
+    bg: 'bg-sky-600 text-white border-sky-400/50',
+    icon: AlertTriangle,
+  },
+}
 
 function PassportContent() {
   const searchParams = useSearchParams()
-  const rawId = searchParams.get('id')
-  
-  // Select battery automatically on load from query param; fallback to first battery if invalid
-  const initialBattery = rawId ? getBatteryById(rawId) : simulatedBatteries[0]
-  const [searchQuery, setSearchQuery] = useState(initialBattery.id)
-  const [showDetails] = useState(true)
+  const [selectedId, setSelectedId] = useState('IND-EVB-2045')
   const [origin, setOrigin] = useState('')
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setOrigin(window.location.origin)
-    }
+    setOrigin(window.location.origin)
   }, [])
 
   useEffect(() => {
     const idFromUrl = searchParams.get('id')
     if (idFromUrl) {
       const resolved = getBatteryById(idFromUrl)
-      setSearchQuery(resolved.id)
+      setSelectedId(resolved.id)
     }
   }, [searchParams])
 
-  const batteryData = getBatteryById(searchQuery)
-  const evaluation = decisionEngine(batteryData)
-  const economics = evaluateEconomics(batteryData)
+  const sohOverride = searchParams.get('soh')
+  const tierOverride = searchParams.get('tier') as DataTier | null
 
-  const qrUrl = `${origin || (typeof window !== 'undefined' ? window.location.origin : '')}/passport?id=${batteryData.id}`
+  const baseBattery = getBatteryById(selectedId)
+  const effectiveInput = {
+    ...baseBattery,
+    ...(sohOverride && !Number.isNaN(Number(sohOverride))
+      ? { soh: Number(sohOverride) }
+      : {}),
+    ...(tierOverride && ['FULL_BMS', 'SERVICE_CHECK', 'BASIC'].includes(tierOverride)
+      ? { dataTier: tierOverride }
+      : {}),
+  }
+
+  const evaluation = decisionEngine(effectiveInput)
+  const economics = evaluateEconomics(effectiveInput)
+  const banner = VERDICT_BANNER[evaluation.decision]
+  const BannerIcon = banner.icon
+
+  const qrUrl = `${origin}/passport?id=${encodeURIComponent(baseBattery.id)}${
+    sohOverride ? `&soh=${encodeURIComponent(sohOverride)}` : ''
+  }${tierOverride ? `&tier=${encodeURIComponent(tierOverride)}` : ''}`
 
   const handlePrintTag = () => {
     const qrElement = document.getElementById('circulartag-qr')
@@ -67,552 +109,311 @@ function PassportContent() {
       <!DOCTYPE html>
       <html>
         <head>
-          <meta charset="utf-8" />
-          <title>CircularTag — ${batteryData.id}</title>
+          <title>CircularTag - ${baseBattery.id}</title>
           <style>
-            @page { size: auto; margin: 12mm; }
-            * { box-sizing: border-box; }
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              min-height: 90vh;
-              margin: 0;
-              background: #ffffff;
-              color: #0f172a;
-            }
-            .tag-sheet {
-              border: 2px dashed #0f172a;
-              border-radius: 18px;
-              padding: 32px 36px;
-              text-align: center;
-              max-width: 320px;
-              width: 100%;
-              background: #ffffff;
-            }
-            .brand-kicker {
-              font-size: 11px;
-              font-weight: 700;
-              letter-spacing: 0.1em;
-              text-transform: uppercase;
-              color: #64748b;
-              margin-bottom: 2px;
-            }
-            .tag-title {
-              font-size: 22px;
-              font-weight: 800;
-              color: #0f172a;
-              margin: 0 0 16px 0;
-            }
-            .qr-wrapper {
-              display: inline-flex;
-              padding: 12px;
-              background: #ffffff;
-              border: 1px solid #cbd5e1;
-              border-radius: 12px;
-              margin-bottom: 12px;
-            }
-            .battery-id {
-              font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-              font-size: 18px;
-              font-weight: 800;
-              letter-spacing: 0.05em;
-              color: #0f172a;
-              margin-bottom: 4px;
-            }
-            .tag-label {
-              font-size: 11px;
-              color: #64748b;
-              font-weight: 600;
-              margin-bottom: 14px;
-            }
-            .meta-box {
-              font-size: 11px;
-              color: #334155;
-              border-top: 1px solid #e2e8f0;
-              padding-top: 12px;
-              text-align: left;
-              line-height: 1.6;
-            }
-            .meta-box div {
-              display: flex;
-              justify-content: space-between;
-            }
-            .meta-label {
-              color: #64748b;
-              font-weight: 500;
-            }
-            .meta-val {
-              font-weight: 700;
-            }
-            .footer-note {
-              margin-top: 14px;
-              font-size: 9px;
-              color: #94a3b8;
-              text-transform: uppercase;
-              letter-spacing: 0.05em;
-            }
+            body { font-family: sans-serif; padding: 24px; text-align: center; }
+            .card { border: 2px solid #111; border-radius: 16px; padding: 20px; }
           </style>
         </head>
         <body>
-          <div class="tag-sheet">
-            <div class="brand-kicker">CircularAI India</div>
-            <h1 class="tag-title">CircularTag</h1>
-            <div class="qr-wrapper">
-              ${qrSvgHtml}
-            </div>
-            <div class="battery-id">${batteryData.id}</div>
-            <div class="tag-label">QR tag (NFC planned for Phase 2)</div>
-            <div class="meta-box">
-              <div><span class="meta-label">Chemistry:</span><span class="meta-val">${batteryData.chemistry}</span></div>
-              <div><span class="meta-label">State of Health:</span><span class="meta-val">${batteryData.soh}%</span></div>
-              <div><span class="meta-label">Triage Decision:</span><span class="meta-val">${evaluation.decision}</span></div>
-              <div><span class="meta-label">Manufacturer:</span><span class="meta-val">${batteryData.manufacturer}</span></div>
-            </div>
-            <div class="footer-note">Scan with any camera or CircularAI scanner</div>
+          <div class="card">
+            <h2>CircularTag™ • ${baseBattery.id}</h2>
+            <div>${qrSvgHtml}</div>
+            <p>${baseBattery.chemistry} • SoH ${effectiveInput.soh}% • ${evaluation.decision}</p>
           </div>
-          <script>
-            window.onload = function() {
-              setTimeout(function() {
-                window.print();
-              }, 250);
-            };
-          </script>
+          <script>window.onload = function(){ window.print(); }</script>
         </body>
       </html>
     `)
     printWindow.document.close()
   }
 
-  const decisionBadgeConfig = {
-    CONTINUE_EV: {
-      label: 'Continue EV Service',
-      bg: 'bg-primary-900 text-white',
-      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      icon: CheckCircle,
-    },
-    REPAIR: {
-      label: 'Service & Repair Required',
-      bg: 'bg-amber-600 text-white',
-      badge: 'bg-amber-50 text-amber-800 border-amber-200',
-      icon: Wrench,
-    },
-    SECOND_LIFE: {
-      label: 'Second Life Candidate',
-      bg: 'bg-teal-700 text-white',
-      badge: 'bg-teal-50 text-teal-800 border-teal-200',
-      icon: RotateCw,
-    },
-    RECYCLE: {
-      label: 'Recycle Mandated (Zero Reuse)',
-      bg: 'bg-rose-700 text-white',
-      badge: 'bg-rose-50 text-rose-800 border-rose-200',
-      icon: ShieldAlert,
-    },
-    TEST_REQUIRED: {
-      label: 'Physical Capacity Test Required',
-      bg: 'bg-amber-700 text-white',
-      badge: 'bg-amber-50 text-amber-800 border-amber-200',
-      icon: AlertTriangle,
-    },
-  }[evaluation.decision]
-
-  const BadgeIcon = decisionBadgeConfig.icon
+  const [sohLow, sohHigh] = evaluation.sohInterval
+  const t60 = THRESHOLDS.DEFAULT.secondLifeMinSoh
+  const t70 = THRESHOLDS.DEFAULT.repairMinSoh
+  const t80 = THRESHOLDS.DEFAULT.continueEvMinSoh
 
   return (
-    <div className="min-h-screen bg-primary-50">
+    <div className="min-h-screen bg-[#1B1B1B] text-neutral-100">
       <Navbar />
-      
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="text-3xl font-semibold text-primary-900 mb-2">Battery Passport</h1>
-          <p className="text-primary-500">
-            Lifecycle registry and health metrics powered by the AI decision layer for the battery lifecycle
-          </p>
-        </motion.div>
 
-        {/* Search & Quick Selector */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-8 space-y-3"
-        >
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-primary-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by Battery ID (e.g., IND-EVB-2045, IND-EVB-4178)..."
-              className="w-full pl-12 pr-4 py-4 rounded-2xl border border-primary-200 focus:outline-none focus:ring-2 focus:ring-primary-900 bg-white shadow-soft"
-            />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* Header & Sample Switcher */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#F28C1E] mb-1">
+              Digital Battery Identity (Sample Telemetry)
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
+              Battery <span className="text-[#F28C1E]">Passport</span>
+            </h1>
           </div>
 
-          {/* Quick Select Chips */}
-          <div className="flex items-center space-x-2 overflow-x-auto py-1">
-            <span className="text-xs text-primary-400 font-medium whitespace-nowrap">Simulated Batteries:</span>
-            {simulatedBatteries.map((b) => {
-              const bEval = decisionEngine(b)
-              const isSelected = batteryData.id === b.id
-              return (
-                <button
-                  key={b.id}
-                  onClick={() => setSearchQuery(b.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-smooth whitespace-nowrap border ${
-                    isSelected
-                      ? 'bg-primary-900 text-white border-primary-900 shadow-sm'
-                      : 'bg-white text-primary-700 border-primary-200 hover:bg-primary-50'
-                  }`}
-                >
-                  {b.id} • {bEval.decision} ({b.soh}%)
-                </button>
-              )
-            })}
-          </div>
-        </motion.div>
-
-        {showDetails && (
-          <>
-            {/* Battery Overview */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 mb-8"
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#2B2B2B] p-1.5 rounded-xl border border-white/10">
+            {simulatedBatteries.map((b) => (
+              <Link
+                key={b.id}
+                href={`/passport?id=${encodeURIComponent(b.id)}`}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-smooth ${
+                  b.id === baseBattery.id && !sohOverride
+                    ? 'bg-[#F28C1E] text-[#1B1B1B] font-bold'
+                    : 'text-neutral-300 hover:bg-white/5'
+                }`}
+              >
+                {b.id}
+              </Link>
+            ))}
+            <Link
+              href="/scan"
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-white hover:bg-white/20 inline-flex items-center space-x-1"
             >
-              {/* Main Info Card */}
-              <div className="lg:col-span-6 bg-white rounded-3xl shadow-card p-8 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between mb-6 gap-4">
-                    <div>
-                      <div className="flex items-center space-x-3">
-                        <h2 className="text-2xl font-semibold text-primary-900 mb-1">{batteryData.id}</h2>
-                        <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium ${batteryData.maxTempC >= 48 ? 'bg-rose-100 text-rose-800' : 'bg-primary-100 text-primary-800'}`}>
-                          {batteryData.maxTempC >= 48 ? 'Thermal Anomaly' : 'Standard Operations'}
-                        </span>
-                      </div>
-                      <p className="text-primary-500">{batteryData.manufacturer}</p>
-                    </div>
-                    <div className={`px-4 py-2 rounded-xl text-xs font-semibold border flex items-center space-x-1.5 ${decisionBadgeConfig.badge}`}>
-                      <BadgeIcon className="w-3.5 h-3.5" />
-                      <span>{decisionBadgeConfig.label}</span>
-                    </div>
-                  </div>
+              <Scan className="w-3.5 h-3.5 text-[#F28C1E]" />
+              <span>Scan</span>
+            </Link>
+          </div>
+        </div>
 
-                  <div className="grid grid-cols-2 gap-6">
-                    <div>
-                      <p className="text-sm text-primary-500 mb-1">Chemistry</p>
-                      <p className="text-base font-medium text-primary-900">{batteryData.chemistry}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-primary-500 mb-1">Owner</p>
-                      <p className="text-base font-medium text-primary-900">{batteryData.owner}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-primary-500 mb-1">Vehicle</p>
-                      <p className="text-base font-medium text-primary-900">{batteryData.vehicle}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-primary-500 mb-1">Age</p>
-                      <p className="text-base font-medium text-primary-900">{batteryData.age}</p>
-                    </div>
-                  </div>
-                </div>
+        {/* Big Verdict Banner */}
+        <div className={`rounded-2xl border p-6 shadow-card ${banner.bg}`}>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start space-x-3.5">
+              <BannerIcon className="w-8 h-8 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs uppercase tracking-wider font-bold opacity-85">
+                  Safety-Gated Verdict • {baseBattery.id} ({effectiveInput.dataTier})
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-extrabold mt-0.5">{banner.label}</h2>
+                <p className="text-sm opacity-95 mt-1">{evaluation.reasons[0]}</p>
+              </div>
+            </div>
 
-                <div className="mt-6 pt-6 border-t border-primary-100 flex items-center justify-between">
-                  <div className="flex items-center space-x-2 text-primary-700">
-                    <AlertCircle className="w-4 h-4 text-primary-500" />
-                    <span className="text-sm font-medium">{batteryData.warranty}</span>
-                  </div>
-                  <div className="text-xs text-primary-400">
-                    Location: <span className="font-medium text-primary-700">{batteryData.location}</span>
-                  </div>
-                </div>
+            {/* Safety Gate Chip */}
+            <div className="flex-shrink-0">
+              {evaluation.triggeredSafetySignal ? (
+                <span className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-black/30 border border-white/30 text-xs font-bold">
+                  <ShieldAlert className="w-4 h-4" />
+                  <span>Safety gate: Triggered by {evaluation.triggeredSafetySignal}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-black/25 border border-white/25 text-xs font-bold">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Safety gate: Passed</span>
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Core Telemetry + Certainty + QR */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* SoH Interval Bar + Threshold Ticks */}
+          <div className="lg:col-span-2 bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-xs text-neutral-400 uppercase font-semibold">
+                  State of Health (SoH ± Uncertainty)
+                </p>
+                <p className="text-3xl font-extrabold text-white mt-1">
+                  {effectiveInput.soh}%{' '}
+                  <span className="text-base font-semibold text-[#F28C1E]">
+                    ± {evaluation.sohUncertaintyPts} pts
+                  </span>
+                </p>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Interval [{sohLow}% – {sohHigh}%] under {evaluation.dataTier} tier
+                </p>
               </div>
 
-              {/* Health Card */}
-              <div className="lg:col-span-3 bg-white rounded-3xl shadow-card p-6 flex flex-col items-center justify-between">
-                <div className="w-full flex items-center justify-between">
-                  <p className="text-xs font-semibold text-primary-500 uppercase tracking-wider">Health Status</p>
-                  <span className="text-xs font-medium text-primary-400">{batteryData.chemistry}</span>
-                </div>
-                <div className="relative w-32 h-32 my-3">
-                  <svg className="w-full h-full transform -rotate-90">
+              {/* Certainty Gauge */}
+              <div className="flex items-center space-x-4 bg-[#1B1B1B] px-4 py-3 rounded-xl border border-white/10">
+                <div className="relative w-14 h-14">
+                  <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
                     <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
+                      cx="18"
+                      cy="18"
+                      r="15.5"
                       fill="none"
-                      stroke="#f3f4f6"
-                      strokeWidth="8"
+                      stroke="#3f3f46"
+                      strokeWidth="3.5"
                     />
-                    <motion.circle
-                      cx="64"
-                      cy="64"
-                      r="56"
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15.5"
                       fill="none"
-                      stroke={batteryData.soh >= 80 ? '#16a34a' : batteryData.soh >= 60 ? '#0284c7' : '#dc2626'}
-                      strokeWidth="8"
+                      stroke="#F28C1E"
+                      strokeWidth="3.5"
+                      strokeDasharray={`${(evaluation.certainty / 100) * 97.4} 97.4`}
                       strokeLinecap="round"
-                      initial={{ strokeDashoffset: 352 }}
-                      animate={{ strokeDashoffset: 352 - (352 * batteryData.soh) / 100 }}
-                      transition={{ duration: 1, ease: 'easeOut' }}
-                      style={{ strokeDasharray: 352 }}
                     />
                   </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-bold text-primary-900">{batteryData.soh}%</span>
-                    <span className="text-[10px] text-primary-400 font-medium">SoH</span>
-                  </div>
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white">
+                    {evaluation.certainty}%
+                  </span>
                 </div>
-                <p className="text-xs text-primary-500 text-center leading-relaxed">
-                  {batteryData.cycles.toLocaleString()} cycles • {batteryData.soh >= 80 ? 'Healthy Pack' : batteryData.soh >= 60 ? 'Degraded Pack' : 'Critical Pack'}
-                </p>
-              </div>
-
-              {/* CircularTag Card */}
-              <div className="lg:col-span-3 bg-white rounded-3xl shadow-card p-6 flex flex-col items-center justify-between text-center border border-primary-100">
-                <div className="w-full">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-1.5">
-                      <QrCode className="w-4 h-4 text-primary-900" />
-                      <h3 className="text-sm font-semibold text-primary-900">CircularTag</h3>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-100 text-primary-800 uppercase tracking-wider">
-                      Physical ID
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-center py-1">
-                    <div
-                      id="circulartag-qr"
-                      className="p-2.5 bg-white rounded-2xl border border-primary-200 shadow-sm inline-block"
-                    >
-                      <QRCodeSVG
-                        value={qrUrl}
-                        size={120}
-                        level="M"
-                        includeMargin={false}
-                      />
-                    </div>
-                    <p className="font-mono text-sm font-bold text-primary-900 tracking-wider mt-2.5">
-                      {batteryData.id}
-                    </p>
-                    <p className="text-[11px] text-primary-500 font-medium mt-0.5">
-                      QR tag (NFC planned for Phase 2)
-                    </p>
-                  </div>
-                </div>
-
-                <div className="w-full pt-3 border-t border-primary-100 space-y-1.5">
-                  <button
-                    onClick={handlePrintTag}
-                    className="w-full py-2 px-3 bg-primary-900 hover:bg-primary-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition-smooth shadow-sm"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>Print tag</span>
-                  </button>
-                  <Link
-                    href="/scan"
-                    className="w-full py-1.5 px-3 bg-primary-50 hover:bg-primary-100 text-primary-700 rounded-xl text-xs font-medium flex items-center justify-center space-x-1.5 transition-smooth"
-                  >
-                    <Scan className="w-3 h-3 text-primary-600" />
-                    <span>Scan Tag Scanner</span>
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* AI Decision Engine Output Banner */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
-              className="bg-white rounded-3xl shadow-card p-8 mb-8 border border-primary-100"
-            >
-              <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-primary-100 gap-4">
                 <div>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-primary-400">
-                      Live Decision Engine Evaluation
-                    </span>
-                  </div>
-                  <h3 className="text-2xl font-bold text-primary-900">
-                    Lifecycle Triage: <span className="text-primary-800">{evaluation.decision}</span>
-                  </h3>
-                </div>
-                <div className="flex items-center space-x-6 text-right">
-                  <div>
-                    <p className="text-xs text-primary-400">Computed Certainty</p>
-                    <p className="text-2xl font-bold text-primary-900">{evaluation.certainty}%</p>
-                    <span className="text-[10px] text-primary-400 block font-normal">
-                      SoH [{evaluation.sohInterval[0]}%–{evaluation.sohInterval[1]}%]
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-xs text-primary-400">Estimated RUL</p>
-                    <p className="text-2xl font-bold text-primary-900">
-                      {evaluation.estimatedRulMonths > 0
-                        ? `${evaluation.estimatedRulMonths} mo`
-                        : '0 mo'}
-                    </p>
-                    <span className="text-[10px] text-primary-400 block font-normal">
-                      range {evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]} mo (demo estimate)
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <p className="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-3">
-                  Explainable Rules Rationale:
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {evaluation.reasons.map((reason, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-xl bg-primary-50 text-xs text-primary-800 flex items-start space-x-2.5 border border-primary-100"
-                    >
-                      <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{reason}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 pt-5 border-t border-primary-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-1">
-                    Technical/Safety Route vs. Economic Best Route (Placeholder Assumptions)
+                  <p className="text-xs font-semibold text-white">Certainty Gauge</p>
+                  <p className="text-[11px] text-neutral-400">
+                    P(true level = {evaluation.provisionalDecision})
                   </p>
-                  <p className="text-sm text-primary-800">
-                    Technical/Safety: <strong>{evaluation.decision}</strong> • Economic Best:{' '}
-                    <strong>{economics.economicBestRoute}</strong>
-                  </p>
-                  {economics.differsFromTechnical && (
-                    <p className="text-xs text-amber-800 mt-1">
-                      {economics.explanation}
-                    </p>
-                  )}
                 </div>
-                <Link
-                  href="/economics"
-                  className="text-xs font-semibold text-primary-900 underline whitespace-nowrap"
-                >
-                  Open Economics Sensitivity &rarr;
-                </Link>
               </div>
-            </motion.div>
-
-            {/* Additional Info */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Temperature History */}
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="bg-white rounded-3xl shadow-card p-8"
-              >
-                <div className="flex items-center space-x-2 mb-6">
-                  <Activity className="w-5 h-5 text-primary-600" />
-                  <h3 className="text-lg font-semibold text-primary-900">Thermal Telemetry</h3>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-primary-500">Current</span>
-                    <span className={`text-base font-medium ${batteryData.temperature.current >= 48 ? 'text-rose-600 font-bold' : 'text-primary-900'}`}>
-                      {batteryData.temperature.current}°C
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-primary-500">Average</span>
-                    <span className="text-base font-medium text-primary-900">{batteryData.temperature.average}°C</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-primary-500">Maximum Recorded</span>
-                    <span className={`text-base font-semibold ${batteryData.temperature.max >= 48 ? 'text-rose-600 font-bold' : 'text-primary-900'}`}>
-                      {batteryData.temperature.max}°C {batteryData.temperature.max >= 48 && '(Safety Breach)'}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Charging Cycles */}
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 }}
-                className="bg-white rounded-3xl shadow-card p-8"
-              >
-                <div className="flex items-center space-x-2 mb-6">
-                  <TrendingUp className="w-5 h-5 text-primary-600" />
-                  <h3 className="text-lg font-semibold text-primary-900">Charging Cycles</h3>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-primary-500">Total Cycles</span>
-                    <span className="text-base font-medium text-primary-900">{batteryData.cycles.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-primary-500">Estimated RUL</span>
-                    <span className="text-base font-medium text-primary-900">
-                      {evaluation.estimatedRulMonths > 0 ? `${(evaluation.estimatedRulMonths / 12).toFixed(1)} years` : '0 years'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-primary-500">Voltage Anomaly Flag</span>
-                    <span className={`text-sm font-semibold ${batteryData.voltageAnomaly ? 'text-amber-700' : 'text-emerald-700'}`}>
-                      {batteryData.voltageAnomaly ? 'Detected (Requires Triage)' : 'Normal (< 25mV delta)'}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Charging Optimization */}
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="bg-white rounded-3xl shadow-card p-8"
-              >
-                <div className="flex items-center space-x-2 mb-6">
-                  <Zap className="w-5 h-5 text-primary-600" />
-                  <h3 className="text-lg font-semibold text-primary-900">Smart Charging</h3>
-                </div>
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs text-primary-500 mb-2">Current Habit</p>
-                    <div className="px-3 py-2 rounded-lg bg-primary-50">
-                      <p className="text-sm font-medium text-primary-900">100% nightly</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-xs text-primary-500 mb-2">AI Recommendation</p>
-                    <div className="px-3 py-2 rounded-lg bg-success-50 border border-success-200">
-                      <p className="text-sm font-medium text-success-900">20-80% daily</p>
-                    </div>
-                  </div>
-                  <div className="pt-3 border-t border-primary-100">
-                    <p className="text-xs text-primary-500 mb-1">Life Extension</p>
-                    <p className="text-xl font-semibold text-success-700">+18% <span className="text-xs text-primary-400 font-normal">(illustrative estimate)</span></p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-primary-500 mb-1">Savings</p>
-                    <p className="text-xl font-semibold text-success-700">₹28,000 <span className="text-xs text-primary-400 font-normal">(illustrative estimate)</span></p>
-                  </div>
-                </div>
-              </motion.div>
             </div>
-          </>
-        )}
+
+            {/* SoH Range Bar with 60 / 70 / 80 Threshold Ticks */}
+            <div>
+              <div className="flex justify-between text-[11px] text-neutral-400 mb-1.5">
+                <span>0%</span>
+                <span>Threshold Ticks: 60% / 70% / 80%</span>
+                <span>100%</span>
+              </div>
+              <div className="relative h-6 bg-[#1B1B1B] rounded-xl border border-white/10 overflow-hidden">
+                {/* Uncertainty interval highlight */}
+                <div
+                  className="absolute top-0 bottom-0 bg-[#F28C1E]/35 border-x border-[#F28C1E]"
+                  style={{ left: `${sohLow}%`, width: `${Math.max(1, sohHigh - sohLow)}%` }}
+                />
+                {/* Point estimate marker */}
+                <div
+                  className="absolute top-0 bottom-0 w-1 bg-[#F28C1E]"
+                  style={{ left: `${effectiveInput.soh}%` }}
+                />
+                {/* 60 / 70 / 80 ticks */}
+                {[t60, t70, t80].map((tick) => (
+                  <div
+                    key={tick}
+                    className="absolute top-0 bottom-0 w-px bg-white/60"
+                    style={{ left: `${tick}%` }}
+                    title={`${tick}% threshold`}
+                  />
+                ))}
+              </div>
+              <div className="relative h-5 text-[10px] text-neutral-400 mt-1">
+                <span className="absolute -translate-x-1/2" style={{ left: `${t60}%` }}>
+                  {t60}%
+                </span>
+                <span className="absolute -translate-x-1/2" style={{ left: `${t70}%` }}>
+                  {t70}%
+                </span>
+                <span className="absolute -translate-x-1/2" style={{ left: `${t80}%` }}>
+                  {t80}%
+                </span>
+              </div>
+            </div>
+
+            {/* Pack Telemetry Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10 text-xs">
+              <div className="bg-[#1B1B1B] rounded-xl p-3 border border-white/10">
+                <p className="text-neutral-400">Chemistry</p>
+                <p className="font-bold text-white mt-0.5">{effectiveInput.chemistry}</p>
+              </div>
+              <div className="bg-[#1B1B1B] rounded-xl p-3 border border-white/10">
+                <p className="text-neutral-400">Peak Temp</p>
+                <p className="font-bold text-white mt-0.5">{effectiveInput.maxTempC} °C</p>
+              </div>
+              <div className="bg-[#1B1B1B] rounded-xl p-3 border border-white/10">
+                <p className="text-neutral-400">Cycles / Age</p>
+                <p className="font-bold text-white mt-0.5">
+                  {effectiveInput.cycles.toLocaleString()} / {effectiveInput.ageMonths} mo
+                </p>
+              </div>
+              <div className="bg-[#1B1B1B] rounded-xl p-3 border border-white/10">
+                <p className="text-neutral-400">RUL (demo est.)</p>
+                <p className="font-bold text-white mt-0.5">
+                  {evaluation.estimatedRulMonths} mo ({evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]})
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* QR Code Card */}
+          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 flex flex-col items-center justify-between text-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#F28C1E] mb-1">
+                CircularTag™ QR
+              </p>
+              <p className="text-xs text-neutral-400 mb-4">{baseBattery.id}</p>
+              <div id="circulartag-qr" className="bg-white rounded-xl p-3 inline-block">
+                <QRCodeSVG value={qrUrl} size={148} />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handlePrintTag}
+              className="mt-4 w-full py-2.5 px-4 bg-[#1B1B1B] hover:bg-neutral-800 border border-white/15 rounded-xl text-xs font-semibold text-white inline-flex items-center justify-center space-x-2"
+            >
+              <Printer className="w-4 h-4 text-[#F28C1E]" />
+              <span>Print CircularTag</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Why This Route + Link to Reasoning + Economics Comparison */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-2">
+                <Activity className="w-4 h-4 text-[#F28C1E]" />
+                <h3 className="text-lg font-extrabold text-white">Why this route</h3>
+              </div>
+              <Link
+                href={`/intelligence?id=${encodeURIComponent(baseBattery.id)}`}
+                className="text-xs font-bold text-[#F28C1E] hover:underline inline-flex items-center space-x-1"
+              >
+                <span>Open full reasoning</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <ul className="space-y-2.5 text-xs text-neutral-200">
+              {evaluation.reasons.map((r, idx) => (
+                <li
+                  key={idx}
+                  className="p-3 rounded-xl bg-[#1B1B1B] border border-white/10 leading-relaxed"
+                >
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#F28C1E] mb-1">
+                Technical/Safety Route vs. Economic Best Route
+              </p>
+              <p className="text-xs text-neutral-400 mb-4">
+                Placeholder INR assumptions (safety always overrides economics).
+              </p>
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="bg-[#1B1B1B] rounded-xl p-4 border border-white/10">
+                  <p className="text-[11px] text-neutral-400">Technical / Safety</p>
+                  <p className="text-lg font-extrabold text-white mt-0.5">{evaluation.decision}</p>
+                </div>
+                <div className="bg-[#1B1B1B] rounded-xl p-4 border border-white/10">
+                  <p className="text-[11px] text-neutral-400">Economic Best (placeholder)</p>
+                  <p className="text-lg font-extrabold text-[#F28C1E] mt-0.5">
+                    {economics.economicBestRoute}
+                  </p>
+                </div>
+              </div>
+              {economics.differsFromTechnical && (
+                <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                  {economics.explanation}
+                </p>
+              )}
+            </div>
+
+            <Link
+              href="/economics"
+              className="mt-4 text-xs font-bold text-[#F28C1E] hover:underline inline-flex items-center space-x-1"
+            >
+              <span>Open Economics Sensitivity</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
       </main>
     </div>
   )
@@ -620,7 +421,13 @@ function PassportContent() {
 
 export default function PassportPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-primary-50"><Navbar /></div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#1B1B1B] text-neutral-200 flex items-center justify-center text-sm">
+          Loading Battery Passport...
+        </div>
+      }
+    >
       <PassportContent />
     </Suspense>
   )
