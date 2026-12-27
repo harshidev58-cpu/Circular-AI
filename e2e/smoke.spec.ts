@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 
 const ALL_ROUTES = [
   '/',
+  '/demo',
   '/scan',
   '/passport',
   '/intelligence',
@@ -46,16 +47,22 @@ test.describe('Smoke tests across all routes', () => {
   }
 
   test('key pages render expected domain content', async ({ page }) => {
+    await page.goto('/demo', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Battery Triage Demo')).toBeVisible()
+    await expect(page.getByText('Borderline case')).toBeVisible()
+    await expect(page.getByText('TEST_REQUIRED').first()).toBeVisible()
+
     await page.goto('/passport', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('Battery Passport')).toBeVisible()
     await expect(page.getByText(/Technical\/Safety Route/i)).toBeVisible()
 
     await page.goto('/intelligence', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('Live AI Reasoning')).toBeVisible()
+    await expect(page.getByText(/unsafe reuse costs 10x a wasted battery/i)).toBeVisible()
 
     await page.goto('/validation', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByText('Empirical Validation on Public Battery Aging Data')).toBeVisible()
-    await expect(page.getByText(/0\.94%/).first()).toBeVisible()
+    await expect(page.getByText('Empirical Validation')).toBeVisible()
+    await expect(page.getByText(/0\.23%/).first()).toBeVisible()
 
     await page.goto('/economics', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('Lifecycle Economics & Break-Even Sensitivity')).toBeVisible()
