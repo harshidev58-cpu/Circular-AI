@@ -6,18 +6,18 @@ import { usePathname } from 'next/navigation'
 import { Battery, ChevronDown, Menu, X } from 'lucide-react'
 
 const coreNavItems = [
-  { href: '/', label: 'Home' },
+  { href: '/demo', label: 'Demo' },
   { href: '/scan', label: 'Scan' },
   { href: '/passport', label: 'Passport' },
   { href: '/intelligence', label: 'Reasoning' },
-  { href: '/analysis', label: 'Analysis' },
-  { href: '/validation', label: 'Validation' },
-  { href: '/economics', label: 'Economics' },
-  { href: '/roadmap', label: 'Roadmap' },
+  { href: '/validation', label: 'Evidence' },
   { href: '/about', label: 'About' },
 ]
 
-const visionNavItems = [
+const conceptNavItems = [
+  { href: '/economics', label: 'Economics' },
+  { href: '/analysis', label: 'Analysis' },
+  { href: '/roadmap', label: 'Roadmap' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/journey', label: 'Journey' },
   { href: '/battery-journey', label: 'Battery Journey' },
@@ -31,21 +31,22 @@ const visionNavItems = [
 
 export default function Navbar() {
   const pathname = usePathname()
-  const [visionOpen, setVisionOpen] = useState(false)
+  const [conceptOpen, setConceptOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const isVisionRoute = visionNavItems.some((item) => item.href === pathname)
+  const isConceptRoute = conceptNavItems.some((item) => item.href === pathname)
 
   return (
-    <nav className="bg-white border-b border-primary-100 sticky top-8 z-40 backdrop-blur-lg bg-white/90">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-3 group flex-shrink-0">
-            <div className="w-8 h-8 bg-primary-900 rounded-lg flex items-center justify-center group-hover:scale-105 transition-smooth">
-              <Battery className="w-5 h-5 text-white" />
+    <nav className="bg-[#1B1B1B]/95 border-b border-white/10 sticky top-7 z-40 backdrop-blur-lg">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-14">
+          <Link href="/" className="flex items-center space-x-2.5 group flex-shrink-0">
+            <div className="w-8 h-8 bg-[#F28C1E] rounded-lg flex items-center justify-center group-hover:scale-105 transition-smooth">
+              <Battery className="w-4 h-4 text-[#1B1B1B]" strokeWidth={2.5} />
             </div>
-            <span className="text-lg font-semibold text-primary-900">CircularAI India</span>
+            <span className="font-heading text-base font-extrabold text-white tracking-tight">
+              Circular<span className="text-[#F28C1E]">AI</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -54,53 +55,53 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-lg text-sm font-medium transition-smooth whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth whitespace-nowrap ${
                   pathname === item.href
-                    ? 'bg-primary-900 text-white'
-                    : 'text-primary-600 hover:text-primary-900 hover:bg-primary-50'
+                    ? 'bg-[#F28C1E] text-[#1B1B1B] font-bold'
+                    : 'text-neutral-300 hover:text-white hover:bg-[#2B2B2B]'
                 }`}
               >
                 {item.label}
               </Link>
             ))}
 
-            {/* Vision (not yet built) dropdown */}
+            {/* Concept pages dropdown */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setVisionOpen((prev) => !prev)}
-                onBlur={() => setTimeout(() => setVisionOpen(false), 150)}
-                className={`inline-flex items-center space-x-1 px-3 py-2 rounded-lg text-sm font-medium transition-smooth whitespace-nowrap ${
-                  isVisionRoute
-                    ? 'bg-slate-800 text-white'
-                    : 'text-primary-600 hover:text-primary-900 hover:bg-primary-50'
+                onClick={() => setConceptOpen((prev) => !prev)}
+                onBlur={() => setTimeout(() => setConceptOpen(false), 150)}
+                className={`inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth whitespace-nowrap ${
+                  isConceptRoute
+                    ? 'bg-[#2B2B2B] text-[#F28C1E] border border-[#F28C1E]/40'
+                    : 'text-neutral-300 hover:text-white hover:bg-[#2B2B2B]'
                 }`}
               >
-                <span>Vision (not yet built)</span>
+                <span>Concept pages</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
 
-              {visionOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-lifted border border-primary-100 py-2 z-50">
-                  <div className="px-4 py-1.5 border-b border-primary-100">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-primary-400">
-                      Illustrative Concepts
+              {conceptOpen && (
+                <div className="absolute right-0 mt-2 w-64 bg-[#2B2B2B] rounded-2xl shadow-lifted border border-white/10 py-2 z-50">
+                  <div className="px-4 py-1.5 border-b border-white/10">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                      Concept Pages (Not Yet Built)
                     </p>
                   </div>
-                  {visionNavItems.map((item) => (
+                  {conceptNavItems.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setVisionOpen(false)}
-                      className={`flex items-center justify-between px-4 py-2 text-sm transition-smooth ${
+                      onClick={() => setConceptOpen(false)}
+                      className={`flex items-center justify-between px-4 py-2 text-xs transition-smooth ${
                         pathname === item.href
-                          ? 'bg-primary-900 text-white font-medium'
-                          : 'text-primary-700 hover:bg-primary-50'
+                          ? 'bg-[#F28C1E] text-[#1B1B1B] font-bold'
+                          : 'text-neutral-200 hover:bg-white/5'
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-medium">
-                        Concept
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-neutral-300 font-medium">
+                        Illustrative
                       </span>
                     </Link>
                   ))}
@@ -115,7 +116,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="p-2 rounded-lg hover:bg-primary-50 text-primary-700"
+              className="p-2 rounded-lg hover:bg-[#2B2B2B] text-neutral-200"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -124,7 +125,7 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         {mobileOpen && (
-          <div className="lg:hidden pb-4 border-t border-primary-100 pt-3 space-y-3">
+          <div className="lg:hidden pb-4 border-t border-white/10 pt-3 space-y-3">
             <div className="flex flex-wrap gap-1.5">
               {coreNavItems.map((item) => (
                 <Link
@@ -133,8 +134,8 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
                     pathname === item.href
-                      ? 'bg-primary-900 text-white'
-                      : 'text-primary-700 bg-primary-50'
+                      ? 'bg-[#F28C1E] text-[#1B1B1B] font-bold'
+                      : 'text-neutral-200 bg-[#2B2B2B]'
                   }`}
                 >
                   {item.label}
@@ -142,22 +143,22 @@ export default function Navbar() {
               ))}
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary-400 mb-1.5">
-                Vision (not yet built) — Illustrative concepts
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">
+                Concept pages — Illustrative
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {visionNavItems.map((item) => (
+                {conceptNavItems.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
                       pathname === item.href
-                        ? 'bg-slate-800 text-white'
-                        : 'text-primary-600 bg-primary-50'
+                        ? 'bg-[#F28C1E] text-[#1B1B1B] font-bold'
+                        : 'text-neutral-300 bg-[#2B2B2B]'
                     }`}
                   >
-                    {item.label}
+                    {item.label} (Illustrative)
                   </Link>
                 ))}
               </div>
