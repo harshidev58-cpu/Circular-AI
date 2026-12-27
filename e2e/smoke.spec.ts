@@ -108,7 +108,7 @@ test.describe('Smoke tests across all routes', () => {
     ).toBeVisible({ timeout: 10000 })
   })
 
-  test('passport voice guide explains battery, cancels on Stop, and makes zero network requests', async ({
+  test('passport voice guide auto-explains when active, cancels on Stop, and makes zero network requests', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -118,13 +118,118 @@ test.describe('Smoke tests across all routes', () => {
       }
       ;(window as unknown as { __voiceMock: typeof mockState }).__voiceMock = mockState
 
+      Object.defineProperty(navigator, 'userActivation', {
+        configurable: true,
+        value: { hasBeenActive: true, isActive: true },
+      })
+
       class MockUtterance {
         text: string
         lang = 'en-IN'
         rate = 1
+        pitch = 1
         voice: SpeechSynthesisVoice | null = null
         onend: (() => void) | null = null
-        onerror: (() => void) | null = null
+        onerror: ((ev: unknown) => void) | null = null
+        constructor(text: string) {
+          this.text = text
+        }
+      }
+
+      ;(
+        window as unknown as { SpeechSynthesisUtterance: typeof MockUtterance }
+      ).SpeechSynthesisUtterance = MockUtterance
+
+      const mockSynth = {
+        getVoices: () => [
+          {
+            lang: 'en-IN',
+            name: 'Microsoft Neerja Online (Natural)',
+            default: true,
+            localService: false,
+            voiceURI: 'mock-en-in',
+          },
+          {
+            lang: 'hi-IN',
+            name: 'Microsoft Swara Online (Natural)',
+            default: false,
+            localService: false,
+            voiceURI: 'mock-hi-in',
+          },
+        ],
+        speak: (utterance: MockUtterance) => {
+          mockState.spokenTexts.push(utterance.text)
+        },
+        cancel: () => {
+          mockState.cancelCalls += 1
+        },
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }
+
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: mockSynth,
+      })
+    })
+
+    const guideRequests: string[] = []
+    await page.goto('/passport?id=IND-EVB-2045', { waitUntil: 'networkidle' })
+    page.on('request', (req) => {
+      guideRequests.push(req.url())
+    })
+
+    await expect(
+      page.getByText('Voice guide (rule-based, answers only from the passport)')
+    ).toBeVisible()
+
+    const caption = page.getByTestId('voice-guide-caption')
+    await expect(caption).toContainText('IND-EVB-2045')
+    await expect(caption).toContainText('demo estimate')
+
+    // Auto-explain should start without clicking Replay
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () => (window as unknown as { __voiceMock: { spokenTexts: string[] } }).__voiceMock.spokenTexts.length
+        )
+      )
+      .toBeGreaterThan(0)
+
+    const cancelBefore = await page.evaluate(
+      () => (window as unknown as { __voiceMock: { cancelCalls: number } }).__voiceMock.cancelCalls
+    )
+    await page.getByRole('button', { name: 'Stop' }).click()
+    const cancelAfter = await page.evaluate(
+      () => (window as unknown as { __voiceMock: { cancelCalls: number } }).__voiceMock.cancelCalls
+    )
+    expect(cancelAfter).toBeGreaterThan(cancelBefore)
+    expect(guideRequests).toEqual([])
+  })
+
+  test('passport voice guide shows tap-to-hear banner when user activation is missing', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const mockState = {
+        spokenTexts: [] as string[],
+        cancelCalls: 0,
+      }
+      ;(window as unknown as { __voiceMock: typeof mockState }).__voiceMock = mockState
+
+      Object.defineProperty(navigator, 'userActivation', {
+        configurable: true,
+        value: { hasBeenActive: false, isActive: false },
+      })
+
+      class MockUtterance {
+        text: string
+        lang = 'en-IN'
+        rate = 1
+        pitch = 1
+        voice: SpeechSynthesisVoice | null = null
+        onend: (() => void) | null = null
+        onerror: ((ev: unknown) => void) | null = null
         constructor(text: string) {
           this.text = text
         }
@@ -143,13 +248,6 @@ test.describe('Smoke tests across all routes', () => {
             localService: true,
             voiceURI: 'mock-en-in',
           },
-          {
-            lang: 'hi-IN',
-            name: 'Mock Hindi India',
-            default: false,
-            localService: true,
-            voiceURI: 'mock-hi-in',
-          },
         ],
         speak: (utterance: MockUtterance) => {
           mockState.spokenTexts.push(utterance.text)
@@ -157,6 +255,8 @@ test.describe('Smoke tests across all routes', () => {
         cancel: () => {
           mockState.cancelCalls += 1
         },
+        addEventListener: () => {},
+        removeEventListener: () => {},
       }
 
       Object.defineProperty(window, 'speechSynthesis', {
@@ -166,34 +266,24 @@ test.describe('Smoke tests across all routes', () => {
     })
 
     await page.goto('/passport?id=IND-EVB-2045', { waitUntil: 'networkidle' })
-    await expect(
-      page.getByText('Voice guide (rule-based, answers only from the passport)')
-    ).toBeVisible()
+    const banner = page.getByTestId('tap-to-hear-banner')
+    await expect(banner).toBeVisible()
+    await expect(banner).toContainText('Tap anywhere to hear the explanation')
 
-    const guideRequests: string[] = []
-    page.on('request', (req) => {
-      guideRequests.push(req.url())
-    })
-
-    await page.getByRole('button', { name: 'Explain this battery' }).click()
-
-    const caption = page.getByTestId('voice-guide-caption')
-    await expect(caption).toContainText('IND-EVB-2045')
-    await expect(caption).toContainText('demo estimate')
-
-    const spokenCount = await page.evaluate(
+    const spokenBefore = await page.evaluate(
       () => (window as unknown as { __voiceMock: { spokenTexts: string[] } }).__voiceMock.spokenTexts.length
     )
-    expect(spokenCount).toBeGreaterThan(0)
+    expect(spokenBefore).toBe(0)
 
-    const cancelBefore = await page.evaluate(
-      () => (window as unknown as { __voiceMock: { cancelCalls: number } }).__voiceMock.cancelCalls
-    )
-    await page.getByRole('button', { name: 'Stop' }).click()
-    const cancelAfter = await page.evaluate(
-      () => (window as unknown as { __voiceMock: { cancelCalls: number } }).__voiceMock.cancelCalls
-    )
-    expect(cancelAfter).toBeGreaterThan(cancelBefore)
-    expect(guideRequests).toEqual([])
+    // First pointer interaction starts speech and hides the banner
+    await page.locator('body').click({ position: { x: 10, y: 10 } })
+    await expect(banner).toBeHidden()
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () => (window as unknown as { __voiceMock: { spokenTexts: string[] } }).__voiceMock.spokenTexts.length
+        )
+      )
+      .toBeGreaterThan(0)
   })
 })

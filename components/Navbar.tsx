@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Battery, ChevronDown, Menu, X } from 'lucide-react'
+import { Battery, ChevronDown, Menu, Volume2, VolumeX, X } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageContext'
 
 const coreNavItems = [
@@ -32,7 +32,7 @@ const conceptNavItems = [
 
 export default function Navbar() {
   const pathname = usePathname()
-  const { lang, setLang } = useLanguage()
+  const { lang, setLang, muted, toggleMuted } = useLanguage()
   const [conceptOpen, setConceptOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -136,10 +136,39 @@ export default function Navbar() {
                 हिन्दी
               </button>
             </div>
+
+            {/* Speaker Mute Toggle */}
+            <button
+              type="button"
+              onClick={toggleMuted}
+              aria-pressed={muted}
+              aria-label={muted ? 'Unmute voice guide' : 'Mute voice guide'}
+              title={muted ? 'Voice muted (click to unmute)' : 'Mute voice guide'}
+              className={`ml-1.5 p-1.5 rounded-lg border transition-smooth ${
+                muted
+                  ? 'bg-red-500/20 border-red-400/50 text-red-300'
+                  : 'bg-[#2B2B2B] border-white/10 text-neutral-300 hover:text-white'
+              }`}
+            >
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
           </div>
 
           {/* Mobile Menu Toggle */}
           <div className="lg:hidden flex items-center space-x-2">
+            <button
+              type="button"
+              onClick={toggleMuted}
+              aria-pressed={muted}
+              aria-label={muted ? 'Unmute voice guide' : 'Mute voice guide'}
+              className={`p-1 rounded-lg border ${
+                muted
+                  ? 'bg-red-500/20 border-red-400/50 text-red-300'
+                  : 'bg-[#2B2B2B] border-white/10 text-neutral-300'
+              }`}
+            >
+              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            </button>
             <div className="inline-flex items-center bg-[#2B2B2B] border border-white/10 rounded-lg p-0.5 text-[11px]">
               <button
                 type="button"

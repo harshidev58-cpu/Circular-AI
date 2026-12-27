@@ -6,9 +6,13 @@ import {
 } from '../decisionEngine'
 import {
   answerVoiceQuestion,
+  buildExplanationPair,
   buildSpokenExplanation,
+  chunkForSpeech,
   matchVoiceIntent,
+  rankVoices,
   splitIntoSentences,
+  type VoiceLike,
 } from '../voiceGuide'
 import resultsV4 from '../../../validation/results_v4.json'
 
@@ -70,29 +74,55 @@ describe('matchVoiceIntent', () => {
   })
 })
 
-describe('buildSpokenExplanation', () => {
-  const cases: Array<{ decision: LifecycleDecision; input: BatteryDecisionInput }> = [
-    { decision: 'CONTINUE_EV', input: makeInput('IND-EVB-1012', { soh: 88 }) },
-    { decision: 'SECOND_LIFE', input: makeInput('IND-EVB-2045', { soh: 75 }) },
+describe('buildSpokenExplanation & buildExplanationPair', () => {
+  const cases: Array<{
+    decision: LifecycleDecision
+    input: BatteryDecisionInput
+    shortNum: string
+  }> = [
+    {
+      decision: 'CONTINUE_EV',
+      input: makeInput('IND-EVB-1012', { soh: 88 }),
+      shortNum: '1012',
+    },
+    {
+      decision: 'SECOND_LIFE',
+      input: makeInput('IND-EVB-2045', { soh: 75 }),
+      shortNum: '2045',
+    },
     {
       decision: 'REPAIR',
       input: makeInput('IND-EVB-4178', { soh: 76, repairableFault: true }),
+      shortNum: '4178',
     },
     {
       decision: 'RECYCLE',
-      input: makeInput('IND-EVB-6204', { soh: 82, maxTempC: 52, safetyFlag: true }),
+      input: makeInput('IND-EVB-6204', {
+        soh: 82,
+        maxTempC: 52,
+        safetyFlag: true,
+      }),
+      shortNum: '6204',
     },
     {
       decision: 'TEST_REQUIRED',
       input: makeInput('IND-BORDER-01', { soh: 81, dataTier: 'BASIC' }),
+      shortNum: '01',
     },
   ]
 
-  for (const { decision, input } of cases) {
-    it(`builds English and Hindi explanations for ${decision}`, () => {
+  for (const { decision, input, shortNum } of cases) {
+    it(`builds natural EN and HI spoken templates without jargon/symbols for ${decision}`, () => {
       const evaluation = decisionEngine(input)
       expect(evaluation.decision).toBe(decision)
 
+      const enPair = buildExplanationPair({
+        batteryId: input.id,
+        soh: input.soh,
+        tempC: input.maxTempC,
+        evaluation,
+        lang: 'en',
+      })
       const enText = buildSpokenExplanation({
         batteryId: input.id,
         soh: input.soh,
@@ -100,47 +130,121 @@ describe('buildSpokenExplanation', () => {
         evaluation,
         lang: 'en',
       })
-      expect(enText).toContain(input.id)
-      expect(enText).toContain(`${input.soh} percent`)
-      expect(enText).toContain(`${evaluation.certainty} percent`)
-      expect(enText).toContain('demo estimate')
+      expect(enText).toBe(enPair.spoken)
+      expect(enText).not.toContain('±')
+      expect(enText).not.toContain('P(')
+      expect(enText).not.toContain('%')
+      expect(enText).not.toContain('IND-EVB')
+      expect(enText).toContain(`battery number ${shortNum}`)
+      expect(enText).toContain(`${Math.round(input.soh)} percent`)
+      expect(enText).toContain(`${Math.round(evaluation.certainty)} percent`)
+      expect(enText).toContain('only a demo estimate')
       expect(enText).toContain('sample battery')
-      if (evaluation.triggeredSafetySignal) {
-        expect(enText).toContain(evaluation.triggeredSafetySignal)
-      }
+      expect(enPair.caption).toContain(input.id)
+      expect(enPair.caption).toContain('±')
 
-      const hiText = buildSpokenExplanation({
+      const hiPair = buildExplanationPair({
         batteryId: input.id,
         soh: input.soh,
         tempC: input.maxTempC,
         evaluation,
         lang: 'hi',
       })
-      expect(hiText).toContain(input.id)
-      expect(hiText).toContain(`${input.soh} प्रतिशत`)
-      expect(hiText).toContain(`${evaluation.certainty} प्रतिशत`)
-      expect(hiText).toContain('डेमो अनुमान')
-      expect(hiText).toContain('सैंपल डेमो बैटरी')
+      expect(hiPair.spoken).not.toContain('±')
+      expect(hiPair.spoken).not.toContain('P(')
+      expect(hiPair.spoken).not.toContain('%')
+      expect(hiPair.spoken).not.toContain('IND-EVB')
+      expect(hiPair.spoken).toContain(`नंबर ${shortNum}`)
+      expect(hiPair.spoken).toContain(`${Math.round(input.soh)} प्रतिशत`)
+      expect(hiPair.spoken).toContain(`${Math.round(evaluation.certainty)} प्रतिशत`)
+      expect(hiPair.spoken).toContain('डेमो अनुमान')
+      expect(hiPair.spoken).toContain('सैंपल बैटरी')
+      expect(hiPair.caption).toContain(input.id)
     })
   }
+})
+
+describe('chunkForSpeech', () => {
+  it('respects max chunk length and preserves order', () => {
+    const longText =
+      'Hi! This is battery number 2045. Its health is about 76 percent, which is a bit weak for a car, but still in good shape. The safety check passed, with no heat or fault risk. Our advice is to reuse it for solar or backup storage.'
+    const chunks = chunkForSpeech(longText, 120)
+    expect(chunks.length).toBeGreaterThan(1)
+    for (const chunk of chunks) {
+      expect(chunk.length).toBeLessThanOrEqual(120)
+    }
+    expect(chunks.join(' ')).toBe(longText)
+  })
+
+  it('splits an extra-long single sentence at comma boundaries', () => {
+    const sentence =
+      'First clause with some words here, second clause with more words here, third clause with even more words to exceed the limit.'
+    const chunks = chunkForSpeech(sentence, 70)
+    expect(chunks.length).toBeGreaterThan(1)
+    for (const chunk of chunks) {
+      expect(chunk.length).toBeLessThanOrEqual(70)
+    }
+    expect(chunks.join(' ')).toBe(sentence)
+  })
+})
+
+describe('rankVoices', () => {
+  it('ranks Natural/Neural/Online > Google > Enhanced > others, with female tie-break', () => {
+    const fakeVoices: VoiceLike[] = [
+      { name: 'Rishi', lang: 'en-IN', localService: true },
+      { name: 'Veena', lang: 'en-IN', localService: true },
+      { name: 'Google US English', lang: 'en-US', localService: false },
+      { name: 'Veena (Enhanced)', lang: 'en-IN', localService: true },
+      { name: 'Microsoft Neerja Online (Natural)', lang: 'en-IN', localService: false },
+      { name: 'Google हिन्दी', lang: 'hi-IN', localService: false },
+    ]
+    const rankedEn = rankVoices(fakeVoices, 'en')
+    expect(rankedEn.map((v) => v.name)).toEqual([
+      'Microsoft Neerja Online (Natural)',
+      'Veena (Enhanced)',
+      'Veena', // female tie-break over Rishi in same tier
+      'Rishi',
+      'Google US English',
+    ])
+  })
+
+  it('prefers hi-IN over hi and ranks Natural > Google > others', () => {
+    const fakeVoices: VoiceLike[] = [
+      { name: 'Lekha', lang: 'hi-IN', localService: true },
+      { name: 'Google हिन्दी', lang: 'hi-IN', localService: false },
+      { name: 'Microsoft Swara Online (Natural)', lang: 'hi-IN', localService: false },
+      { name: 'Other EN', lang: 'en-US', localService: true },
+    ]
+    const rankedHi = rankVoices(fakeVoices, 'hi')
+    expect(rankedHi.map((v) => v.name)).toEqual([
+      'Microsoft Swara Online (Natural)',
+      'Google हिन्दी',
+      'Lekha',
+    ])
+  })
 })
 
 describe('answerVoiceQuestion & splitIntoSentences', () => {
   it('grounds accuracy answer in validation/results_v4.json', () => {
     const input = makeInput('IND-EVB-2045', { soh: 75 })
     const evaluation = decisionEngine(input)
-    const { intent, text } = answerVoiceQuestion('How accurate is the system?', {
-      batteryId: input.id,
-      soh: input.soh,
-      tempC: input.maxTempC,
-      evaluation,
-      lang: 'en',
-    })
+    const { intent, text, spokenText } = answerVoiceQuestion(
+      'How accurate is the system?',
+      {
+        batteryId: input.id,
+        soh: input.soh,
+        tempC: input.maxTempC,
+        evaluation,
+        lang: 'en',
+      }
+    )
     expect(intent).toBe('accuracy')
     expect(text).toContain(String(resultsV4.pooled_nested_lobo.ridge.soh_mae_pts))
     expect(text).toContain(String(resultsV4.pooled_nested_lobo.ridge.unsafe_pct))
     expect(text).toContain(String(resultsV4.pooled_nested_lobo.ridge.unsafe_count))
     expect(text).toContain(String(resultsV4.dataset.cells))
+    expect(spokenText).not.toContain('%')
+    expect(spokenText).toContain(String(resultsV4.pooled_nested_lobo.ridge.soh_mae_pts))
   })
 
   it('splits sentences without breaking decimal numbers', () => {

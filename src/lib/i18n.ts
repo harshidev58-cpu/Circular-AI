@@ -231,8 +231,11 @@ export function buildPlainWords(input: PlainWordsInput, lang: Lang): PlainWordsR
 
 export interface VoiceGuideUIStrings {
   panelTitle: string
-  explainBtn: string
+  replayBtn: string
   stopBtn: string
+  autoExplainLabel: string
+  voiceLabel: string
+  tapBanner: string
   askBtn: string
   inputPlaceholder: string
   micStart: string
@@ -250,8 +253,11 @@ export interface VoiceGuideUIStrings {
 export const VOICE_GUIDE_STRINGS: Record<Lang, VoiceGuideUIStrings> = {
   en: {
     panelTitle: 'Voice guide (rule-based, answers only from the passport)',
-    explainBtn: 'Explain this battery',
+    replayBtn: 'Replay',
     stopBtn: 'Stop',
+    autoExplainLabel: 'Auto-explain',
+    voiceLabel: 'Voice',
+    tapBanner: 'Tap anywhere to hear the explanation',
     askBtn: 'Ask',
     inputPlaceholder: 'Ask about this battery (e.g. "Is it safe?" or "Why this route?")',
     micStart: 'Speak question',
@@ -260,7 +266,7 @@ export const VOICE_GUIDE_STRINGS: Record<Lang, VoiceGuideUIStrings> = {
     micDenied: 'Microphone permission was denied. Please type your question or click a chip.',
     micNoSpeech: 'No speech was detected. Please try speaking again or type your question.',
     captionLabel: 'Live caption / transcript',
-    emptyCaption: 'Click "Explain this battery" or pick a question below to hear and read the answer.',
+    emptyCaption: 'Click "Replay" or pick a question below to hear and read the answer.',
     noVoiceWarning: 'Voice for this language is not installed on this device; showing text only.',
     speakingStatus: 'Speaking...',
     chips: [
@@ -275,8 +281,11 @@ export const VOICE_GUIDE_STRINGS: Record<Lang, VoiceGuideUIStrings> = {
   },
   hi: {
     panelTitle: 'वॉइस गाइड (नियम-आधारित, केवल पासपोर्ट से उत्तर)',
-    explainBtn: 'इस बैटरी को समझाएं',
+    replayBtn: 'फिर से सुनें',
     stopBtn: 'रोकें (Stop)',
+    autoExplainLabel: 'अपने आप समझाएं',
+    voiceLabel: 'आवाज़',
+    tapBanner: 'सुनने के लिए कहीं भी टैप करें',
     askBtn: 'पूछें',
     inputPlaceholder: 'इस बैटरी के बारे में पूछें (जैसे "क्या यह सुरक्षित है?" या "यह रास्ता क्यों?")',
     micStart: 'बोलकर पूछें',
@@ -285,7 +294,7 @@ export const VOICE_GUIDE_STRINGS: Record<Lang, VoiceGuideUIStrings> = {
     micDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया लिखकर पूछें या नीचे दिए बटन चुनें।',
     micNoSpeech: 'कोई आवाज़ सुनाई नहीं दी। कृपया फिर से बोलें या लिखकर पूछें।',
     captionLabel: 'लाइव कैप्शन / लिखित उत्तर',
-    emptyCaption: 'सुनने और पढ़ने के लिए "इस बैटरी को समझाएं" दबाएं या नीचे से कोई सवाल चुनें।',
+    emptyCaption: 'सुनने और पढ़ने के लिए "फिर से सुनें" दबाएं या नीचे से कोई सवाल चुनें।',
     noVoiceWarning: 'Voice for this language is not installed on this device; showing text only.',
     speakingStatus: 'बोल रहा है...',
     chips: [
