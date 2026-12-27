@@ -5,22 +5,22 @@ import Link from 'next/link'
 export default function PrototypeBanner() {
   return (
     <aside
-      aria-label="Prototype simulated data disclosure"
-      className="bg-amber-400 text-black py-2 px-4 text-xs font-semibold border-b-2 border-amber-500 sticky top-0 z-50 shadow-sm"
+      aria-label="Prototype sample data disclosure"
+      className="bg-[#141414] text-neutral-200 py-1 px-3 text-[11px] border-b border-[#F28C1E]/40 sticky top-0 z-50"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-center space-x-2.5">
-        <span className="inline-flex items-center px-2 py-0.5 rounded bg-black text-amber-300 text-[11px] font-black tracking-wider uppercase">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#F28C1E] text-[#1B1B1B] text-[10px] font-extrabold tracking-wider uppercase">
           Prototype
         </span>
-        <span className="font-extrabold text-black tracking-wide">
-          — simulated data
+        <span className="font-semibold text-neutral-200">
+          — sample data
         </span>
-        <span className="text-black/70">•</span>
+        <span className="text-neutral-500">•</span>
         <Link
           href="/about"
-          className="text-black hover:text-black/80 underline decoration-black font-bold transition-smooth inline-flex items-center space-x-1"
+          className="text-[#F28C1E] hover:underline font-medium inline-flex items-center space-x-1"
         >
-          <span>What&apos;s real vs simulated</span>
+          <span>What&apos;s real vs sample</span>
           <span aria-hidden="true">&rarr;</span>
         </Link>
       </div>
