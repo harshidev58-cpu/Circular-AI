@@ -187,20 +187,20 @@ export default function ScanPage() {
   }
 
   return (
-    <div className="min-h-screen bg-primary-50">
+    <div className="min-h-screen bg-[#1B1B1B] text-neutral-100">
       <Navbar />
 
-      <main className="max-w-4xl mx-auto px-6 py-10">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         {/* Navigation Breadcrumb */}
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/passport"
-            className="inline-flex items-center space-x-2 text-xs font-semibold text-primary-600 hover:text-primary-900 transition-smooth"
+            className="inline-flex items-center space-x-2 text-xs font-semibold text-neutral-300 hover:text-[#F28C1E] transition-smooth"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Battery Passport</span>
           </Link>
-          <span className="text-xs font-medium text-primary-400">CircularTag Optical Scanner</span>
+          <span className="text-xs font-medium text-neutral-400">CircularTag Optical Scanner</span>
         </div>
 
         {/* Header */}
@@ -209,21 +209,23 @@ export default function ScanPage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-primary-100 text-primary-800 text-xs font-semibold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#2B2B2B] border border-white/10 text-[#F28C1E] text-xs font-bold uppercase tracking-wider mb-3">
             <Camera className="w-3.5 h-3.5" />
             <span>Optical Identity Verification</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-semibold text-primary-900 mb-2">Scan CircularTag</h1>
-          <p className="text-primary-600 text-sm max-w-xl mx-auto">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-white mb-2">
+            Scan <span className="text-[#F28C1E]">CircularTag</span>
+          </h1>
+          <p className="text-neutral-300 text-sm max-w-xl mx-auto">
             Scan physical battery QR tags in recycling depots or charging facilities to retrieve real-time state of health, rule triage, and lifecycle history.
           </p>
         </motion.div>
 
         {/* Main Scanner Box */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-card border border-primary-100 mb-8">
+        <div className="bg-[#2B2B2B] rounded-2xl p-6 md:p-8 shadow-card border border-white/10 mb-8">
           <div className="max-w-md mx-auto">
             {/* Viewport Frame */}
-            <div className="relative rounded-2xl overflow-hidden bg-primary-950 aspect-square flex flex-col items-center justify-center border-2 border-primary-800 shadow-inner">
+            <div className="relative rounded-2xl overflow-hidden bg-[#141414] aspect-square flex flex-col items-center justify-center border border-white/15 shadow-inner">
               {/* html5-qrcode reader element */}
               <div
                 id="circular-qr-reader"
@@ -236,35 +238,35 @@ export default function ScanPage() {
               {/* Overlay guides if scanning */}
               {!cameraError && !scannedResult && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="w-60 h-60 border-2 border-primary-400/50 rounded-2xl relative animate-pulse">
-                    <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl"></div>
-                    <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr"></div>
-                    <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl"></div>
-                    <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br"></div>
+                  <div className="w-60 h-60 border-2 border-white/25 rounded-2xl relative animate-pulse">
+                    <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-[#F28C1E] rounded-tl"></div>
+                    <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-[#F28C1E] rounded-tr"></div>
+                    <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-[#F28C1E] rounded-bl"></div>
+                    <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-[#F28C1E] rounded-br"></div>
                   </div>
                 </div>
               )}
 
               {/* Initializing indicator */}
               {isInitializing && !cameraError && (
-                <div className="absolute inset-0 bg-primary-950/80 flex flex-col items-center justify-center text-white p-6 text-center">
-                  <RefreshCw className="w-8 h-8 animate-spin text-emerald-400 mb-3" />
+                <div className="absolute inset-0 bg-[#1B1B1B]/85 flex flex-col items-center justify-center text-white p-6 text-center">
+                  <RefreshCw className="w-8 h-8 animate-spin text-[#F28C1E] mb-3" />
                   <p className="text-sm font-medium">Requesting camera telemetry...</p>
                 </div>
               )}
 
               {/* Camera Error Message */}
               {cameraError && (
-                <div className="absolute inset-0 bg-primary-900/95 flex flex-col items-center justify-center text-white p-6 text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-4">
+                <div className="absolute inset-0 bg-[#1B1B1B]/95 flex flex-col items-center justify-center text-white p-6 text-center">
+                  <div className="w-12 h-12 rounded-2xl bg-[#F28C1E]/15 text-[#F28C1E] border border-[#F28C1E]/30 flex items-center justify-center mb-4">
                     <AlertCircle className="w-6 h-6" />
                   </div>
-                  <h3 className="text-base font-semibold mb-2">Camera Access Unavailable</h3>
-                  <p className="text-xs text-primary-200 leading-relaxed mb-6 max-w-xs">
+                  <h3 className="text-base font-extrabold mb-2">Camera Access Unavailable</h3>
+                  <p className="text-xs text-neutral-300 leading-relaxed mb-5 max-w-xs">
                     {cameraError}
                   </p>
-                  <p className="text-[11px] text-primary-300">
-                    Use simulated tag selection below to test the full passport resolution flow.
+                  <p className="text-[11px] text-[#F28C1E] font-medium">
+                    Use QR image upload or simulated tag selection below to test the full passport flow.
                   </p>
                 </div>
               )}
@@ -273,7 +275,7 @@ export default function ScanPage() {
               {scannedResult && (
                 <div className="absolute inset-0 bg-emerald-950/90 flex flex-col items-center justify-center text-white p-6 text-center">
                   <CheckCircle2 className="w-12 h-12 text-emerald-400 mb-3" />
-                  <h3 className="text-lg font-bold">Tag Verified</h3>
+                  <h3 className="text-lg font-extrabold">Tag Verified</h3>
                   <p className="font-mono text-sm text-emerald-200 mt-1">{extractBatteryId(scannedResult)}</p>
                   <p className="text-xs text-emerald-300/80 mt-3 animate-pulse">
                     Routing to Digital Battery Passport...
@@ -282,16 +284,16 @@ export default function ScanPage() {
               )}
             </div>
 
-            {/* Status indicator */}
-            <div className="mt-4 flex items-center justify-between text-xs text-primary-500">
+            {/* Status indicator + Upload QR Image button */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-300">
               <span className="flex items-center space-x-1.5">
-                <span className={`w-2 h-2 rounded-full ${cameraError ? 'bg-rose-500' : 'bg-emerald-500 animate-pulse'}`}></span>
+                <span className={`w-2 h-2 rounded-full ${cameraError ? 'bg-rose-500' : 'bg-[#F28C1E] animate-pulse'}`}></span>
                 <span>{scanStatus}</span>
               </span>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center space-x-1 text-primary-700 hover:text-primary-900 font-medium"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1B1B1B] hover:bg-neutral-800 border border-[#F28C1E]/50 text-[#F28C1E] font-semibold transition-smooth"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload QR Image</span>
@@ -308,15 +310,15 @@ export default function ScanPage() {
         </div>
 
         {/* Quick Simulated Scan Section */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-card border border-primary-100">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-[#2B2B2B] rounded-2xl p-6 md:p-8 shadow-card border border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-primary-900">Simulate Tag Scan</h2>
-              <p className="text-xs text-primary-500">
+              <h2 className="text-lg font-extrabold text-white">Simulate Tag Scan</h2>
+              <p className="text-xs text-neutral-400">
                 Click any simulated battery pack below to emulate an instant physical tag scan:
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-primary-100 text-primary-800 text-xs font-semibold">
+            <span className="px-2.5 py-1 rounded-full bg-[#F28C1E]/15 text-[#F28C1E] border border-[#F28C1E]/30 text-xs font-bold">
               Instant Demo
             </span>
           </div>
@@ -331,21 +333,21 @@ export default function ScanPage() {
                     router.push(`/passport?id=${b.id}`)
                   }, 300)
                 }}
-                className="p-3.5 rounded-2xl border border-primary-200 hover:border-primary-900 bg-primary-50/50 hover:bg-white text-left transition-smooth group flex flex-col justify-between"
+                className="p-3.5 rounded-2xl border border-white/10 hover:border-[#F28C1E] bg-[#1B1B1B] hover:bg-[#1B1B1B]/80 text-left transition-smooth group flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono text-xs font-bold text-primary-900 group-hover:text-primary-900">
+                    <span className="font-mono text-xs font-bold text-white group-hover:text-[#F28C1E]">
                       {b.id}
                     </span>
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary-200 text-primary-800">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/10 text-neutral-300">
                       {b.chemistry}
                     </span>
                   </div>
-                  <p className="text-xs text-primary-600">SoH: {b.soh}% • {b.cycles} cycles</p>
+                  <p className="text-xs text-neutral-400">SoH: {b.soh}% • {b.cycles} cycles</p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-primary-100 flex items-center justify-between text-[11px] text-primary-700">
-                  <span className="font-medium">Simulate Scan</span>
+                <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-[#F28C1E]">
+                  <span className="font-semibold">Simulate Scan</span>
                   <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
               </button>
