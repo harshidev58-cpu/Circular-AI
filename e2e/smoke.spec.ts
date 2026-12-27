@@ -107,4 +107,93 @@ test.describe('Smoke tests across all routes', () => {
       page.getByText('Point camera at CircularTag QR code (fallback camera active)')
     ).toBeVisible({ timeout: 10000 })
   })
+
+  test('passport voice guide explains battery, cancels on Stop, and makes zero network requests', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const mockState = {
+        spokenTexts: [] as string[],
+        cancelCalls: 0,
+      }
+      ;(window as unknown as { __voiceMock: typeof mockState }).__voiceMock = mockState
+
+      class MockUtterance {
+        text: string
+        lang = 'en-IN'
+        rate = 1
+        voice: SpeechSynthesisVoice | null = null
+        onend: (() => void) | null = null
+        onerror: (() => void) | null = null
+        constructor(text: string) {
+          this.text = text
+        }
+      }
+
+      ;(
+        window as unknown as { SpeechSynthesisUtterance: typeof MockUtterance }
+      ).SpeechSynthesisUtterance = MockUtterance
+
+      const mockSynth = {
+        getVoices: () => [
+          {
+            lang: 'en-IN',
+            name: 'Mock English India',
+            default: true,
+            localService: true,
+            voiceURI: 'mock-en-in',
+          },
+          {
+            lang: 'hi-IN',
+            name: 'Mock Hindi India',
+            default: false,
+            localService: true,
+            voiceURI: 'mock-hi-in',
+          },
+        ],
+        speak: (utterance: MockUtterance) => {
+          mockState.spokenTexts.push(utterance.text)
+        },
+        cancel: () => {
+          mockState.cancelCalls += 1
+        },
+      }
+
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: mockSynth,
+      })
+    })
+
+    await page.goto('/passport?id=IND-EVB-2045', { waitUntil: 'networkidle' })
+    await expect(
+      page.getByText('Voice guide (rule-based, answers only from the passport)')
+    ).toBeVisible()
+
+    const guideRequests: string[] = []
+    page.on('request', (req) => {
+      guideRequests.push(req.url())
+    })
+
+    await page.getByRole('button', { name: 'Explain this battery' }).click()
+
+    const caption = page.getByTestId('voice-guide-caption')
+    await expect(caption).toContainText('IND-EVB-2045')
+    await expect(caption).toContainText('demo estimate')
+
+    const spokenCount = await page.evaluate(
+      () => (window as unknown as { __voiceMock: { spokenTexts: string[] } }).__voiceMock.spokenTexts.length
+    )
+    expect(spokenCount).toBeGreaterThan(0)
+
+    const cancelBefore = await page.evaluate(
+      () => (window as unknown as { __voiceMock: { cancelCalls: number } }).__voiceMock.cancelCalls
+    )
+    await page.getByRole('button', { name: 'Stop' }).click()
+    const cancelAfter = await page.evaluate(
+      () => (window as unknown as { __voiceMock: { cancelCalls: number } }).__voiceMock.cancelCalls
+    )
+    expect(cancelAfter).toBeGreaterThan(cancelBefore)
+    expect(guideRequests).toEqual([])
+  })
 })

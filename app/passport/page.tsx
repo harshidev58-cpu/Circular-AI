@@ -20,6 +20,7 @@ import {
 import Navbar from '@/components/Navbar'
 import InfoTooltip from '@/components/InfoTooltip'
 import { useLanguage } from '@/components/LanguageContext'
+import { VoiceGuide } from '@/components/VoiceGuide'
 import { buildPlainWords, UI_STRINGS } from '@/src/lib/i18n'
 import { simulatedBatteries, getBatteryById } from '@/src/data/batteries'
 import {
@@ -458,6 +459,13 @@ function PassportContent() {
             </div>
           </div>
         </details>
+
+        <VoiceGuide
+          batteryId={baseBattery.id}
+          soh={effectiveInput.soh}
+          tempC={effectiveInput.maxTempC}
+          evaluation={evaluation}
+        />
       </main>
     </div>
   )

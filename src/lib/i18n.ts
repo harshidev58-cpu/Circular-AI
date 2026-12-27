@@ -228,3 +228,74 @@ export function buildPlainWords(input: PlainWordsInput, lang: Lang): PlainWordsR
       }
   }
 }
+
+export interface VoiceGuideUIStrings {
+  panelTitle: string
+  explainBtn: string
+  stopBtn: string
+  askBtn: string
+  inputPlaceholder: string
+  micStart: string
+  micStop: string
+  micNote: string
+  micDenied: string
+  micNoSpeech: string
+  captionLabel: string
+  emptyCaption: string
+  noVoiceWarning: string
+  speakingStatus: string
+  chips: Array<{ id: string; label: string; query: string }>
+}
+
+export const VOICE_GUIDE_STRINGS: Record<Lang, VoiceGuideUIStrings> = {
+  en: {
+    panelTitle: 'Voice guide (rule-based, answers only from the passport)',
+    explainBtn: 'Explain this battery',
+    stopBtn: 'Stop',
+    askBtn: 'Ask',
+    inputPlaceholder: 'Ask about this battery (e.g. "Is it safe?" or "Why this route?")',
+    micStart: 'Speak question',
+    micStop: 'Listening...',
+    micNote: 'Note: browser speech recognition may require an internet connection.',
+    micDenied: 'Microphone permission was denied. Please type your question or click a chip.',
+    micNoSpeech: 'No speech was detected. Please try speaking again or type your question.',
+    captionLabel: 'Live caption / transcript',
+    emptyCaption: 'Click "Explain this battery" or pick a question below to hear and read the answer.',
+    noVoiceWarning: 'Voice for this language is not installed on this device; showing text only.',
+    speakingStatus: 'Speaking...',
+    chips: [
+      { id: 'why_route', label: 'Why this route?', query: 'Why this route?' },
+      { id: 'is_safe', label: 'Is it safe?', query: 'Is it safe?' },
+      { id: 'how_sure', label: 'How sure are you?', query: 'How sure are you?' },
+      { id: 'how_long', label: 'How long will it last?', query: 'How long will it last?' },
+      { id: 'back_in_car', label: 'Can it go back in a car?', query: 'Can it go back in a car?' },
+      { id: 'real_data', label: 'Is this real data?', query: 'Is this real data?' },
+      { id: 'accuracy', label: 'How accurate is the system?', query: 'How accurate is the system?' },
+    ],
+  },
+  hi: {
+    panelTitle: 'वॉइस गाइड (नियम-आधारित, केवल पासपोर्ट से उत्तर)',
+    explainBtn: 'इस बैटरी को समझाएं',
+    stopBtn: 'रोकें (Stop)',
+    askBtn: 'पूछें',
+    inputPlaceholder: 'इस बैटरी के बारे में पूछें (जैसे "क्या यह सुरक्षित है?" या "यह रास्ता क्यों?")',
+    micStart: 'बोलकर पूछें',
+    micStop: 'सुन रहा है...',
+    micNote: 'नोट: ब्राउज़र की आवाज़ पहचान (mic) को इंटरनेट की ज़रूरत हो सकती है।',
+    micDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया लिखकर पूछें या नीचे दिए बटन चुनें।',
+    micNoSpeech: 'कोई आवाज़ सुनाई नहीं दी। कृपया फिर से बोलें या लिखकर पूछें।',
+    captionLabel: 'लाइव कैप्शन / लिखित उत्तर',
+    emptyCaption: 'सुनने और पढ़ने के लिए "इस बैटरी को समझाएं" दबाएं या नीचे से कोई सवाल चुनें।',
+    noVoiceWarning: 'Voice for this language is not installed on this device; showing text only.',
+    speakingStatus: 'बोल रहा है...',
+    chips: [
+      { id: 'why_route', label: 'यह रास्ता क्यों चुना?', query: 'यह रास्ता क्यों चुना?' },
+      { id: 'is_safe', label: 'क्या यह सुरक्षित है?', query: 'क्या यह सुरक्षित है?' },
+      { id: 'how_sure', label: 'सिस्टम को कितना भरोसा है?', query: 'सिस्टम को कितना भरोसा है?' },
+      { id: 'how_long', label: 'यह कितने दिन चलेगी?', query: 'यह कितने दिन चलेगी?' },
+      { id: 'back_in_car', label: 'क्या यह गाड़ी में वापस लग सकती है?', query: 'क्या यह गाड़ी में वापस लग सकती है?' },
+      { id: 'real_data', label: 'क्या यह असली डेटा है?', query: 'क्या यह असली डेटा है?' },
+      { id: 'accuracy', label: 'सिस्टम कितना सटीक है?', query: 'सिस्टम कितना सटीक है?' },
+    ],
+  },
+}
