@@ -1,48 +1,85 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
-import { Battery, CheckCircle, AlertTriangle, RotateCw, Recycle, Wrench, ShieldAlert } from 'lucide-react'
+import {
+  AlertTriangle,
+  Battery,
+  CheckCircle,
+  Recycle,
+  RotateCw,
+  ShieldAlert,
+  Sliders,
+  Wrench,
+} from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import { simulatedBatteries, getBatteryById, SimulatedBattery } from '@/src/data/batteries'
-import { decisionEngine, DataTier } from '@/src/lib/decisionEngine'
+import {
+  COST_CONFIG,
+  decisionEngine,
+  type DataTier,
+} from '@/src/lib/decisionEngine'
 
 export default function IntelligencePage() {
   const [selectedBatteryId, setSelectedBatteryId] = useState('IND-EVB-2045')
+  const baseBattery: SimulatedBattery = getBatteryById(selectedBatteryId)
+
+  const [soh, setSoh] = useState<number>(baseBattery.soh)
+  const [maxTempC, setMaxTempC] = useState<number>(baseBattery.maxTempC)
+  const [safetyFlag, setSafetyFlag] = useState<boolean>(Boolean(baseBattery.safetyFlag))
   const [dataTier, setDataTier] = useState<DataTier>('FULL_BMS')
   const [simulateOod, setSimulateOod] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [currentReasoning, setCurrentReasoning] = useState(0)
-  const [showRecommendation, setShowRecommendation] = useState(false)
+  const [showRecommendation, setShowRecommendation] = useState(true)
 
-  const battery: SimulatedBattery = getBatteryById(selectedBatteryId)
+  const handleSelectBattery = (id: string) => {
+    const b = getBatteryById(id)
+    setSelectedBatteryId(id)
+    setSoh(b.soh)
+    setMaxTempC(b.maxTempC)
+    setSafetyFlag(Boolean(b.safetyFlag))
+    setDataTier('FULL_BMS')
+    setSimulateOod(false)
+    setIsAnalyzing(false)
+    setCurrentReasoning(0)
+    setShowRecommendation(true)
+  }
+
+  const applySafetyOverridePreset = () => {
+    setSoh(92)
+    setMaxTempC(52)
+    setSafetyFlag(true)
+    setDataTier('FULL_BMS')
+    setSimulateOod(false)
+    setIsAnalyzing(false)
+    setShowRecommendation(true)
+  }
+
   const evaluation = decisionEngine({
-    ...battery,
+    ...baseBattery,
+    soh,
+    maxTempC,
+    safetyFlag,
     dataTier,
     outOfDistribution: simulateOod
       ? {
           isOod: true,
-          reasons: [
-            'Operating condition (e.g., 4 °C / 4A load) falls outside training range',
-          ],
+          reasons: ['Operating condition falls outside training range'],
         }
       : undefined,
   })
 
-  // Dynamic reasoning steps derived purely from the decision engine's output
-  const reasoningSteps = evaluation.reasons.map((text) => {
-    const isAlert =
-      text.toLowerCase().includes('critical') ||
-      text.toLowerCase().includes('hazard') ||
-      text.toLowerCase().includes('fault') ||
-      text.toLowerCase().includes('breach') ||
-      text.toLowerCase().includes('prohibited')
-    return {
-      text,
-      icon: isAlert ? AlertTriangle : CheckCircle,
-      isAlert,
+  const reasoningSteps = evaluation.reasons
+
+  useEffect(() => {
+    if (isAnalyzing && currentReasoning < reasoningSteps.length) {
+      const timer = setTimeout(() => setCurrentReasoning((p) => p + 1), 650)
+      return () => clearTimeout(timer)
+    } else if (isAnalyzing && currentReasoning >= reasoningSteps.length) {
+      setShowRecommendation(true)
+      setIsAnalyzing(false)
     }
-  })
+  }, [isAnalyzing, currentReasoning, reasoningSteps.length])
 
   const startAnalysis = () => {
     setIsAnalyzing(true)
@@ -50,465 +87,275 @@ export default function IntelligencePage() {
     setShowRecommendation(false)
   }
 
-  // Handle switching batteries
-  const handleSelectBattery = (id: string) => {
-    setSelectedBatteryId(id)
-    setIsAnalyzing(false)
-    setCurrentReasoning(0)
-    setShowRecommendation(false)
-  }
-
-  useEffect(() => {
-    if (isAnalyzing && currentReasoning < reasoningSteps.length) {
-      const stepDuration = 900
-      const timer = setTimeout(() => {
-        setCurrentReasoning((prev) => prev + 1)
-      }, stepDuration)
-      return () => clearTimeout(timer)
-    } else if (currentReasoning === reasoningSteps.length && isAnalyzing) {
-      const timer = setTimeout(() => {
-        setShowRecommendation(true)
-        setIsAnalyzing(false)
-      }, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [isAnalyzing, currentReasoning, reasoningSteps.length])
-
-  // Map engine decision to card highlighted
-  const isMatch = (id: string) => {
-    switch (id) {
-      case 'repair':
-        return evaluation.decision === 'REPAIR'
-      case 'reuse':
-        return evaluation.decision === 'CONTINUE_EV'
-      case 'second-life':
-        return evaluation.decision === 'SECOND_LIFE'
-      case 'recycle':
-        return evaluation.decision === 'RECYCLE'
-      case 'test-required':
-        return evaluation.decision === 'TEST_REQUIRED'
-      default:
-        return false
-    }
-  }
-
-  const recommendations = [
+  const costRatio = COST_CONFIG.C_UNSAFE / COST_CONFIG.C_WASTE
+  const costBars = [
     {
-      id: 'repair',
-      title: 'Repair',
-      icon: Wrench,
-      highlight: isMatch('repair') && showRecommendation,
-      opacity: showRecommendation ? (isMatch('repair') ? 1 : 0.3) : 1,
+      key: 'RECYCLE',
+      label: 'RECYCLE (Level 0)',
+      cost: evaluation.expectedCostByAction.RECYCLE,
+      active: evaluation.decision === 'RECYCLE',
     },
     {
-      id: 'reuse',
-      title: 'Continue EV',
-      icon: RotateCw,
-      highlight: isMatch('reuse') && showRecommendation,
-      opacity: showRecommendation ? (isMatch('reuse') ? 1 : 0.3) : 1,
+      key: 'SECOND_LIFE_OR_REPAIR',
+      label: 'SECOND_LIFE / REPAIR (Level 1)',
+      cost: evaluation.expectedCostByAction.SECOND_LIFE_OR_REPAIR,
+      active: evaluation.decision === 'SECOND_LIFE' || evaluation.decision === 'REPAIR',
     },
     {
-      id: 'second-life',
-      title: 'Second Life',
-      icon: Battery,
-      highlight: isMatch('second-life') && showRecommendation,
-      opacity: showRecommendation ? (isMatch('second-life') ? 1 : 0.3) : 1,
+      key: 'CONTINUE_EV',
+      label: 'CONTINUE_EV (Level 2)',
+      cost: evaluation.expectedCostByAction.CONTINUE_EV,
+      active: evaluation.decision === 'CONTINUE_EV',
     },
     {
-      id: 'recycle',
-      title: 'Recycle',
-      icon: Recycle,
-      highlight: isMatch('recycle') && showRecommendation,
-      opacity: showRecommendation ? (isMatch('recycle') ? 1 : 0.3) : 1,
-    },
-    {
-      id: 'test-required',
-      title: 'Test Required',
-      icon: ShieldAlert,
-      highlight: isMatch('test-required') && showRecommendation,
-      opacity: showRecommendation ? (isMatch('test-required') ? 1 : 0.3) : 1,
+      key: 'TEST_REQUIRED',
+      label: 'TEST_REQUIRED',
+      cost: evaluation.expectedCostByAction.TEST_REQUIRED,
+      active: evaluation.decision === 'TEST_REQUIRED',
     },
   ]
+  const maxCost = Math.max(1, ...costBars.map((b) => b.cost))
 
-  const getDecisionHeadline = () => {
-    switch (evaluation.decision) {
-      case 'CONTINUE_EV':
-        return 'Why Continue EV?'
-      case 'REPAIR':
-        return 'Why Repair & Service?'
-      case 'SECOND_LIFE':
-        return 'Why Second Life?'
-      case 'RECYCLE':
-        return evaluation.triggeredSafetySignal
-          ? `Why Mandatory Recycle (Safety Override: ${evaluation.triggeredSafetySignal})?`
-          : 'Why Direct Recycle?'
-      case 'TEST_REQUIRED':
-        return `Why Physical Test Required (Provisional: ${evaluation.provisionalDecision})?`
-    }
-  }
+  const routeCards = [
+    { id: 'REPAIR', title: 'Repair', icon: Wrench },
+    { id: 'CONTINUE_EV', title: 'Continue EV', icon: RotateCw },
+    { id: 'SECOND_LIFE', title: 'Second Life', icon: Battery },
+    { id: 'RECYCLE', title: 'Recycle', icon: Recycle },
+    { id: 'TEST_REQUIRED', title: 'Test Required', icon: ShieldAlert },
+  ]
 
   return (
-    <div className="min-h-screen bg-primary-50">
+    <div className="min-h-screen bg-[#1B1B1B] text-neutral-100">
       <Navbar />
-      
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-semibold text-primary-900 mb-1">Live AI Reasoning</h1>
-              <p className="text-primary-500">
-                Transparent multi-factor rules execution by the AI decision layer for the battery lifecycle
-              </p>
-            </div>
 
-            {/* Battery Selector */}
-            <div className="flex items-center space-x-2 bg-white p-2 rounded-2xl border border-primary-200 shadow-soft overflow-x-auto">
-              <span className="text-xs text-primary-400 font-medium px-2 whitespace-nowrap">Select Battery:</span>
-              {simulatedBatteries.map((b) => (
-                <button
-                  key={b.id}
-                  onClick={() => handleSelectBattery(b.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-smooth ${
-                    b.id === selectedBatteryId
-                      ? 'bg-primary-900 text-white shadow-sm'
-                      : 'text-primary-700 hover:bg-primary-50'
-                  }`}
-                >
-                  {b.id}
-                </button>
-              ))}
-            </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* Header + Sample Selector */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#F28C1E] mb-1">
+              Asymmetric Expected-Cost Engine
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
+              Live AI <span className="text-[#F28C1E]">Reasoning</span>
+            </h1>
           </div>
-        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          {/* Battery Visualization */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2"
-          >
-            <div className="bg-white rounded-3xl shadow-card p-10 sticky top-24">
-              <div className="text-center">
-                <div className="flex items-center justify-center space-x-2 mb-2">
-                  <span className="text-sm font-semibold text-primary-900">{battery.id}</span>
-                  <span className="text-xs text-primary-400">• {battery.chemistry}</span>
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#2B2B2B] p-1.5 rounded-xl border border-white/10">
+            {simulatedBatteries.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => handleSelectBattery(b.id)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-smooth ${
+                  b.id === selectedBatteryId
+                    ? 'bg-[#F28C1E] text-[#1B1B1B] font-bold'
+                    : 'text-neutral-300 hover:bg-white/5'
+                }`}
+              >
+                {b.id}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Top Row: What-If Panel + Expected-Cost Horizontal Bars */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* (b) What-If Panel + (c) Safety Override Preset */}
+          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center space-x-2">
+                <Sliders className="w-4 h-4 text-[#F28C1E]" />
+                <h2 className="text-lg font-extrabold text-white">What-If Simulator</h2>
+              </div>
+              <button
+                type="button"
+                onClick={applySafetyOverridePreset}
+                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold inline-flex items-center space-x-1.5 transition-smooth"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>Try the safety override</span>
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <div className="flex justify-between font-medium text-neutral-200 mb-1">
+                  <span>Estimated SoH (%)</span>
+                  <span className="font-bold text-[#F28C1E]">{soh}%</span>
                 </div>
-                <p className="text-xs text-primary-400 mb-6">{battery.vehicle}</p>
-                
-                {/* Health Display */}
-                <div className="mb-8">
-                  <motion.div
-                    key={`${battery.id}-${battery.soh}`}
-                    initial={{ scale: 1.1, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                    className={`text-7xl font-semibold mb-2 ${
-                      battery.soh >= 80 ? 'text-primary-900' : battery.soh >= 60 ? 'text-primary-800' : 'text-rose-700'
-                    }`}
+                <input
+                  type="range"
+                  min={40}
+                  max={100}
+                  step={1}
+                  value={soh}
+                  onChange={(e) => setSoh(Number(e.target.value))}
+                  className="w-full accent-[#F28C1E]"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between font-medium text-neutral-200 mb-1">
+                  <span>Max Temperature (°C)</span>
+                  <span className={`font-bold ${maxTempC >= 48 ? 'text-rose-400' : 'text-white'}`}>
+                    {maxTempC} °C
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={20}
+                  max={65}
+                  step={1}
+                  value={maxTempC}
+                  onChange={(e) => setMaxTempC(Number(e.target.value))}
+                  className="w-full accent-[#F28C1E]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-neutral-400 mb-1">Data Tier (σ)</label>
+                  <select
+                    aria-label="Select telemetry data tier"
+                    value={dataTier}
+                    onChange={(e) => setDataTier(e.target.value as DataTier)}
+                    className="w-full bg-[#1B1B1B] border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white"
                   >
-                    {battery.soh}%
-                  </motion.div>
-                  <p className="text-sm text-primary-500 font-medium">State of Health (SoH)</p>
+                    <option value="FULL_BMS">FULL_BMS (±2 pts)</option>
+                    <option value="SERVICE_CHECK">SERVICE_CHECK (±4 pts)</option>
+                    <option value="BASIC">BASIC (±8 pts)</option>
+                  </select>
                 </div>
 
-                {/* Info Cards */}
-                <div className="space-y-4 mb-8">
-                  <div className="bg-primary-50 rounded-2xl p-5 text-left flex justify-between items-center">
-                    <div>
-                      <p className="text-xs text-primary-500 mb-0.5">Estimated Remaining Life</p>
-                      <p className="text-xl font-semibold text-primary-900">
-                        {evaluation.estimatedRulMonths > 0
-                          ? `${(evaluation.estimatedRulMonths / 12).toFixed(1)} years`
-                          : '0 years (Decommission)'}
-                      </p>
-                    </div>
-                    <span className="text-[10px] text-primary-400 uppercase tracking-wider font-medium">illustrative estimate</span>
-                  </div>
-                  
-                  <div className={`rounded-2xl p-5 text-left flex justify-between items-center ${
-                    battery.maxTempC >= 48
-                      ? 'bg-rose-50 text-rose-800'
-                      : battery.maxTempC >= 40
-                      ? 'bg-amber-50 text-amber-800'
-                      : 'bg-emerald-50 text-emerald-800'
-                  }`}>
-                    <div>
-                      <p className="text-xs mb-0.5 opacity-80">Thermal Telemetry</p>
-                      <p className="text-xl font-semibold">
-                        {battery.maxTempC >= 48 ? 'Critical Hazard' : battery.maxTempC >= 40 ? 'Moderate' : 'Stable'}
-                      </p>
-                    </div>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/70">
-                      Peak {battery.maxTempC}°C
-                    </span>
-                  </div>
-                  
-                  <div className="bg-primary-50 rounded-2xl p-5 text-left flex justify-between items-center">
-                    <div>
-                      <p className="text-xs text-primary-500 mb-0.5">Computed Certainty</p>
-                      <p className="text-2xl font-semibold text-primary-900">
-                        {evaluation.certainty}%
-                      </p>
-                      <p className="text-[11px] text-primary-500">
-                        SoH [{evaluation.sohInterval[0]}%–{evaluation.sohInterval[1]}%] (±{evaluation.sohUncertaintyPts} pts)
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-primary-400 mb-1">Data Tier</p>
-                      <select
-                        aria-label="Select telemetry data tier"
-                        value={dataTier}
-                        onChange={(e) => {
-                          setDataTier(e.target.value as DataTier)
-                          setIsAnalyzing(false)
-                          setCurrentReasoning(0)
-                          setShowRecommendation(false)
-                        }}
-                        className="text-xs font-semibold bg-white border border-primary-200 rounded-lg px-2 py-1 text-primary-800"
-                      >
-                        <option value="FULL_BMS">FULL_BMS (±2 pts)</option>
-                        <option value="SERVICE_CHECK">SERVICE_CHECK (±4 pts)</option>
-                        <option value="BASIC">BASIC (±8 pts)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <label className="flex items-center space-x-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 cursor-pointer text-left">
+                <div className="flex flex-col justify-end space-y-2">
+                  <label className="flex items-center space-x-2 text-xs text-rose-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={safetyFlag}
+                      onChange={(e) => setSafetyFlag(e.target.checked)}
+                    />
+                    <span>Diagnostic Safety Flag</span>
+                  </label>
+                  <label className="flex items-center space-x-2 text-xs text-amber-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={simulateOod}
-                      onChange={(e) => {
-                        setSimulateOod(e.target.checked)
-                        setIsAnalyzing(false)
-                        setCurrentReasoning(0)
-                        setShowRecommendation(false)
-                      }}
+                      onChange={(e) => setSimulateOod(e.target.checked)}
                     />
-                    <span>Simulate Out-of-Distribution (unseen temp / load) &rarr; force TEST_REQUIRED</span>
+                    <span>Out-of-Distribution Input</span>
                   </label>
                 </div>
-
-                {!isAnalyzing && !showRecommendation && (
-                  <motion.button
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={startAnalysis}
-                    className="w-full py-4 bg-primary-900 text-white rounded-2xl font-medium shadow-card hover:shadow-lifted transition-smooth"
-                  >
-                    Start AI Analysis
-                  </motion.button>
-                )}
-
-                {isAnalyzing && (
-                  <div className="py-4 px-6 bg-primary-900 text-white rounded-2xl text-sm font-medium flex items-center justify-center space-x-2">
-                    <div className="w-2 h-2 rounded-full bg-white animate-ping"></div>
-                    <span>Evaluating Telemetry Rules...</span>
-                  </div>
-                )}
-
-                {showRecommendation && (
-                  <motion.button
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={startAnalysis}
-                    className="w-full py-3.5 bg-white border border-primary-300 text-primary-900 rounded-2xl text-sm font-medium hover:bg-primary-50 transition-smooth"
-                  >
-                    Re-Run Decision Engine
-                  </motion.button>
-                )}
               </div>
             </div>
-          </motion.div>
 
-          {/* Analysis & Recommendations */}
-          <div className="lg:col-span-3 space-y-6">
-            {/* AI Reasoning */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-white rounded-3xl shadow-card p-10"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-semibold text-primary-900">Explainable AI Reasoning</h2>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-primary-100 text-primary-800">
-                  Step-by-Step Proof
-                </span>
+            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+              <div>
+                <p className="text-[11px] text-neutral-400">Live Engine Verdict</p>
+                <p className="text-xl font-extrabold text-[#F28C1E]">{evaluation.decision}</p>
               </div>
-              <p className="text-primary-500 mb-8">
-                Execution trace generated in real-time by the pure deterministic rules engine
+              <div className="text-right">
+                <p className="text-[11px] text-neutral-400">Certainty / Interval</p>
+                <p className="text-sm font-bold text-white">
+                  {evaluation.certainty}% • [{evaluation.sohInterval[0]}%–{evaluation.sohInterval[1]}%]
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* (a) Horizontal Bars of Expected Cost per Action */}
+          <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 flex flex-col justify-between">
+            <div>
+              <h2 className="text-lg font-extrabold text-white mb-1">
+                Expected Cost by Action (Minimum Wins)
+              </h2>
+              <p className="text-xs text-[#F28C1E] font-medium mb-5">
+                unsafe reuse costs {costRatio}x a wasted battery (C_UNSAFE={COST_CONFIG.C_UNSAFE}, C_WASTE={COST_CONFIG.C_WASTE}, C_TEST={COST_CONFIG.C_TEST})
               </p>
-              
-              <div className="space-y-4">
-                <AnimatePresence mode="popLayout">
-                  {reasoningSteps.slice(0, currentReasoning).map((step, index) => {
-                    const Icon = step.icon
-                    return (
-                      <motion.div
-                        key={`${selectedBatteryId}-${index}`}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.4 }}
-                        className={`flex items-start space-x-4 p-5 rounded-2xl border ${
-                          step.isAlert
-                            ? 'bg-rose-50 border-rose-200 text-rose-900'
-                            : 'bg-emerald-50 border-emerald-100 text-emerald-950'
-                        }`}
-                      >
-                        <Icon
-                          className={`w-6 h-6 flex-shrink-0 mt-0.5 ${
-                            step.isAlert ? 'text-rose-600' : 'text-emerald-600'
-                          }`}
-                          strokeWidth={2}
-                        />
-                        <p className="text-sm md:text-base leading-relaxed text-primary-900 font-medium">{step.text}</p>
-                      </motion.div>
-                    )
-                  })}
-                </AnimatePresence>
 
-                {currentReasoning === 0 && !showRecommendation && (
-                  <div className="text-center py-12 text-primary-400">
-                    <Battery className="w-10 h-10 mx-auto mb-3 opacity-40 animate-pulse" />
-                    Click &ldquo;Start AI Analysis&rdquo; to execute the decision engine trace...
-                  </div>
-                )}
-              </div>
-            </motion.div>
-
-            {/* Recommendations */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="bg-white rounded-3xl shadow-card p-10"
-            >
-              <div className="flex items-center justify-between mb-8">
-                <div>
-                  <h2 className="text-xl font-semibold text-primary-900 mb-1">Decision Engine Recommendation</h2>
-                  <p className="text-xs text-primary-400">Strict safety-first hierarchy: Safety Violation &rarr; SoH &ge; 80 &rarr; 70-80 Repairable &rarr; 60-80 Second Life &rarr; &lt; 60 Recycle</p>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {recommendations.map((rec) => {
-                  const Icon = rec.icon
+              <div className="space-y-3.5">
+                {costBars.map((bar) => {
+                  const pct = Math.min(100, Math.max(4, (bar.cost / maxCost) * 100))
                   return (
-                    <motion.div
-                      key={rec.id}
-                      animate={{ opacity: rec.opacity }}
-                      transition={{ duration: 0.5 }}
-                      className={`rounded-2xl p-7 border-2 transition-all duration-500 ${
-                        rec.highlight
-                          ? 'border-emerald-500 bg-emerald-50 shadow-lifted ring-2 ring-emerald-400/20'
-                          : 'border-primary-100 bg-white'
-                      }`}
-                    >
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
-                        rec.highlight
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'bg-primary-50 text-primary-600'
-                      }`}>
-                        <Icon className="w-6 h-6" strokeWidth={2} />
+                    <div key={bar.key}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className={bar.active ? 'font-bold text-[#F28C1E]' : 'text-neutral-300'}>
+                          {bar.label} {bar.active ? '✓ Chosen' : ''}
+                        </span>
+                        <span className="font-mono text-white font-semibold">
+                          {bar.cost.toFixed(2)}
+                        </span>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-semibold text-primary-900">{rec.title}</h3>
-                        {rec.highlight && (
-                          <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">
-                            Selected
-                          </span>
-                        )}
+                      <div className="h-3.5 bg-[#1B1B1B] rounded-lg overflow-hidden border border-white/10">
+                        <div
+                          className={`h-full rounded-lg transition-all duration-300 ${
+                            bar.active ? 'bg-[#F28C1E]' : 'bg-neutral-500'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
-                    </motion.div>
+                    </div>
                   )
                 })}
               </div>
+            </div>
 
-              {showRecommendation && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-8 p-7 bg-primary-50 rounded-2xl border border-primary-200"
+            <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400">
+              <span>
+                P(&lt;60%)={(evaluation.levelProbabilities.recycle * 100).toFixed(1)}% • P(60–80%)={(evaluation.levelProbabilities.secondLifeOrRepair * 100).toFixed(1)}% • P(&ge;80%)={(evaluation.levelProbabilities.continueEv * 100).toFixed(1)}%
+              </span>
+              <button
+                type="button"
+                onClick={startAnalysis}
+                className="px-3 py-1.5 bg-[#1B1B1B] hover:bg-neutral-800 border border-white/15 rounded-lg text-white font-semibold"
+              >
+                Replay Trace
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Route Cards + Audit Trace */}
+        <div className="bg-[#2B2B2B] rounded-2xl border border-white/10 shadow-card p-6 space-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {routeCards.map((rc) => {
+              const Icon = rc.icon
+              const active = evaluation.decision === rc.id
+              return (
+                <div
+                  key={rc.id}
+                  className={`rounded-xl p-4 border text-center transition-smooth ${
+                    active
+                      ? 'bg-[#F28C1E] text-[#1B1B1B] border-[#F28C1E] font-bold'
+                      : 'bg-[#1B1B1B] text-neutral-400 border-white/10 opacity-60'
+                  }`}
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-base font-semibold text-primary-900">{getDecisionHeadline()}</h3>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded bg-white text-primary-700 border border-primary-200">
-                      Decision: {evaluation.decision}
-                    </span>
-                  </div>
-                  <div className="space-y-2.5 text-sm text-primary-700">
-                    {evaluation.reasons.map((reason, idx) => (
-                      <p key={idx} className="flex items-start space-x-2">
-                        <span className="text-primary-400">•</span>
-                        <span>{reason}</span>
-                      </p>
-                    ))}
-                    <div className="mt-4 bg-white rounded-xl p-4 border border-primary-200 overflow-x-auto">
-                      <p className="text-xs font-semibold text-primary-500 uppercase tracking-wider mb-2">
-                        Asymmetric Expected-Cost Breakdown (Minimum Cost Wins)
-                      </p>
-                      <table className="w-full text-xs text-left">
-                        <thead>
-                          <tr className="border-b border-primary-100 text-primary-500">
-                            <th className="py-1.5 pr-3">Action</th>
-                            <th className="py-1.5 pr-3">True-Level Prob</th>
-                            <th className="py-1.5">Expected Cost</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-primary-100">
-                          <tr>
-                            <td className="py-1.5 pr-3 font-medium">RECYCLE (Level 0)</td>
-                            <td className="py-1.5 pr-3">{(evaluation.levelProbabilities.recycle * 100).toFixed(1)}%</td>
-                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.RECYCLE.toFixed(2)}</td>
-                          </tr>
-                          <tr>
-                            <td className="py-1.5 pr-3 font-medium">SECOND_LIFE / REPAIR (Level 1)</td>
-                            <td className="py-1.5 pr-3">{(evaluation.levelProbabilities.secondLifeOrRepair * 100).toFixed(1)}%</td>
-                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.SECOND_LIFE_OR_REPAIR.toFixed(2)}</td>
-                          </tr>
-                          <tr>
-                            <td className="py-1.5 pr-3 font-medium">CONTINUE_EV (Level 2)</td>
-                            <td className="py-1.5 pr-3">{(evaluation.levelProbabilities.continueEv * 100).toFixed(1)}%</td>
-                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.CONTINUE_EV.toFixed(2)}</td>
-                          </tr>
-                          <tr>
-                            <td className="py-1.5 pr-3 font-medium">TEST_REQUIRED</td>
-                            <td className="py-1.5 pr-3">—</td>
-                            <td className="py-1.5 font-semibold">{evaluation.expectedCostByAction.TEST_REQUIRED.toFixed(2)}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
+                  <Icon className="w-5 h-5 mx-auto mb-1.5" />
+                  <p className="text-xs font-bold">{rc.title}</p>
+                </div>
+              )
+            })}
+          </div>
 
-                    <div className="pt-4 mt-2 border-t border-primary-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-primary-900 font-medium">
-                      <span>
-                        Estimated RUL:{' '}
-                        <strong>
-                          {evaluation.estimatedRulMonths} months
-                        </strong>{' '}
-                        <span className="text-xs text-primary-500 font-normal">
-                          (range {evaluation.rulRangeMonths[0]}–{evaluation.rulRangeMonths[1]} mo, demo estimate)
-                        </span>
-                      </span>
-                      <span>
-                        Computed Certainty: <strong>{evaluation.certainty}%</strong>
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </motion.div>
+          <div>
+            <h3 className="text-base font-extrabold text-white mb-3">
+              Explainable Reasoning Trace
+            </h3>
+            <div className="space-y-2">
+              {(isAnalyzing
+                ? reasoningSteps.slice(0, currentReasoning)
+                : showRecommendation
+                ? reasoningSteps
+                : []
+              ).map((reason, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 rounded-xl bg-[#1B1B1B] border border-white/10 text-xs text-neutral-200 flex items-start space-x-2.5"
+                >
+                  <CheckCircle className="w-4 h-4 text-[#F28C1E] flex-shrink-0 mt-0.5" />
+                  <span>{reason}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </main>
